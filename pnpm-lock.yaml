@@ -343,8 +343,8 @@ importers:
         specifier: 8.0.4
         version: 8.0.4
       emptykit.css:
-        specifier: 1.0.1
-        version: 1.0.1
+        specifier: 1.0.2
+        version: 1.0.2
       eslint:
         specifier: 9.39.2
         version: 9.39.2(jiti@1.21.7)(supports-color@8.1.1)
@@ -4227,8 +4227,8 @@ packages:
     resolution: {integrity: sha512-/kyM18EfinwXZbno9FyUGeFh87KC8HRQBQGildHZbEuRyWFOmv1U10o9BBp8XVZDVNNuQKyIGIu5ZYAAXJ0V2Q==}
     engines: {node: '>= 4'}
 
-  emptykit.css@1.0.1:
-    resolution: {integrity: sha512-zfCTnUjb8y1Zfj7e0JJD6kPMIYGZFsFVhu7FYZyOgzco7cq+qcqQLAWHf1MyMurVOzo6a5slE3nEWRXBfVA2Xw==}
+  emptykit.css@1.0.2:
+    resolution: {integrity: sha512-3ervdaRh9wGbGuW4z8HjTAY6W8GdbrevBb5NUrdTCe7D0tBVX/1o18wSkteXOOexpnbWKk7WySgoa6btPiwCmw==}
 
   encodeurl@2.0.0:
     resolution: {integrity: sha512-Q0n9HRi4m6JuGIV1eFlmvJB7ZEVxu93IrMyiMsGC0lrMJMWzRgx6WGquyfQgZVb31vhGgXnfmPNNXmxnOkRBrg==}
@@ -8254,7 +8254,7 @@ snapshots:
   '@brave/brave-ui@0.40.6(react@19.2.7)(styled-components@6.4.3(react-dom@19.2.7(react@19.2.7))(react@19.2.7))':
     dependencies:
       '@ctrl/tinycolor': 2.6.1
-      emptykit.css: 1.0.1
+      emptykit.css: 1.0.2
       react: 19.2.7
       styled-components: 6.4.3(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
 
@@ -12598,7 +12598,7 @@ snapshots:
 
   emojis-list@3.0.0: {}
 
-  emptykit.css@1.0.1: {}
+  emptykit.css@1.0.2: {}
 
   encodeurl@2.0.0: {}
 
