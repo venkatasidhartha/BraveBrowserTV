@@ -78,8 +78,8 @@ importers:
         specifier: 1.4.0
         version: 1.4.0
       '@glif/filecoin-wallet-provider':
-        specifier: 3.0.15
-        version: 3.0.15(bufferutil@4.1.0)(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
+        specifier: 4.0.0
+        version: 4.0.0(bufferutil@4.1.0)(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
       '@ledgerhq/hw-app-btc':
         specifier: 10.3.0
         version: 10.3.0
@@ -1154,20 +1154,20 @@ packages:
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
 
-  '@glif/filecoin-address@3.0.12':
-    resolution: {integrity: sha512-TJtakfpXp+S6CDPuu0gDktv6n5IWactvUvrtcRFWQxpcxHjvmDWet3EGHzM3wz8426llAnqoYR6VsJnwB5CLiw==}
+  '@glif/filecoin-address@4.0.0':
+    resolution: {integrity: sha512-NgAM/EyPzRXKw3Uz331BjqIHH1nFfP9Gs52LyjUMcHhKrDrnp5WbY63yu+rGws9q9wAMl8jCjVD5VhN+AcUBqw==}
 
-  '@glif/filecoin-message@3.0.12':
-    resolution: {integrity: sha512-ox40DPJntVGZXh54RpAn9jXYGuCISZrIoSm22MbUJl8gtIxZ1nBlCaQFMcadLhymw23FFzPUnlleU87PrUbn1A==}
+  '@glif/filecoin-message@4.0.0':
+    resolution: {integrity: sha512-azRTFjdWwKlLMusDtS2DNDFxe4RY//dtfapQstzJAuuo5UjF14TI3/FqBoUKseDt+9gwU3Pjif3ZVY3ASGMAuA==}
 
-  '@glif/filecoin-number@3.0.15':
-    resolution: {integrity: sha512-Y0SwA9S/Ud5G4hsAZLYMmatVpYgZy8LlIHG6ms0ZrDUKpEcsnlg3tdSOYlkwbGScOPqvka+k3yAtiAKT2SIj3Q==}
+  '@glif/filecoin-number@4.0.0':
+    resolution: {integrity: sha512-Fl7kAhjLZaXucRGGeFOmUZJcFYGiDUHwwoRrASii+NWpb+eub8uT/SUT+l5PZNUd5kcR6usd0nfdLh9Z9rudew==}
 
-  '@glif/filecoin-rpc-client@3.0.2':
-    resolution: {integrity: sha512-BswEsNmQnVJgqHzb3rdNRmrPUiILtNo1vFeKl8dv9XzI9Dvmkuoz/9pXIPfEKUbK7DPdqsZivHdF7WOn6uc/jw==}
+  '@glif/filecoin-rpc-client@4.0.0':
+    resolution: {integrity: sha512-p5AROmoTyDPZJv6Vrz4MtxKzJMYJ9xXn5KKUsr7ev8glkN8RNKDSF8lb6MM3ughyKtYUD7l0s2IS1QQTsDIj2Q==}
 
-  '@glif/filecoin-wallet-provider@3.0.15':
-    resolution: {integrity: sha512-RPCwnA3cCvqp/dfPZXZ8wmO+D2pyqxT+gpaQe87WMFygGF6P4ymcgpTFVWgLbND0+UA34bum5nYI44NYZzyDoA==}
+  '@glif/filecoin-wallet-provider@4.0.0':
+    resolution: {integrity: sha512-jXBCSi5BwIidAKQ02Do2tX7g3FGibbXgIJXmTNYsHu7P9yDmW4OsgvsmJjZTUKF0qvgfoQxBKzjSt7V0WZht6w==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -1457,8 +1457,9 @@ packages:
   '@ledgerhq/cryptoassets-evm-signatures@13.7.1':
     resolution: {integrity: sha512-ehLn62L15fOlTH6u5D1eV1d4/QIju6aaUKWy7CpVLSiRmkWEBaORhOL/l9TvBrRIvNLHVBQEhiBaJcJ4hGrlEw==}
 
-  '@ledgerhq/devices@5.51.1':
-    resolution: {integrity: sha512-4w+P0VkbjzEXC7kv8T1GJ/9AVaP9I6uasMZ/JcdwZBS3qwvKo5A5z9uGhP5c7TvItzcmPb44b5Mw2kT+WjUuAA==}
+  '@ledgerhq/cryptoassets@13.13.0':
+    resolution: {integrity: sha512-Egl86pXuyGdvGwwTwnq8NxzDBixqs1uImQtA79FuBFb0c3zgHjDsFUAmsuzz+xMbT3U0FyaW7G8rDLzYuApoCQ==}
+    deprecated: This package is no longer maintained and will not receive updates. Published versions remain available.
 
   '@ledgerhq/devices@8.16.0':
     resolution: {integrity: sha512-brXLPzkvGM3D5YNsWQ25P5G4SmWdSNBed9W8wKoOIRLGdRfvE+bg9mzFty0iZ+aRLBkLoXwX7xKIL9zUi6LBKQ==}
@@ -1469,10 +1470,6 @@ packages:
   '@ledgerhq/domain-service@1.8.11':
     resolution: {integrity: sha512-/FYuzz85T2btKLX3ltuzr5k/99Gskc3po1jtme8kJbfXefMyiel+85kf/8HlBB25q0fw15YsDIKvfnV5tY4gKw==}
 
-  '@ledgerhq/errors@5.50.0':
-    resolution: {integrity: sha512-gu6aJ/BHuRlpU7kgVpy2vcYk6atjB4iauP2ymF7Gk0ez0Y/6VSMVSJvubeEQN+IV60+OBK0JgeIZG7OiHaw8ow==}
-    deprecated: This package is no longer maintained and will not receive updates. Published versions remain available.
-
   '@ledgerhq/errors@6.37.0':
     resolution: {integrity: sha512-T5yiKI5UX7ugeocdTF3TUsCIN2BH41Bio4ZeN410YFjFOf3es08n/5JyMzzKwzRgP0blG3HfBf7s7vJKqCSAeg==}
     deprecated: This package is no longer maintained and will not receive updates. Published versions remain available.
@@ -1482,6 +1479,9 @@ packages:
 
   '@ledgerhq/hw-app-btc@10.3.0':
     resolution: {integrity: sha512-rvAgeo6XfVfItHpYSfhUF1cHrMJ4bATCBnfXV9/m3/jP6SXsM337LeW4LyB+Vaq9erlFlaA5NzOqLAtyAQ+MYA==}
+
+  '@ledgerhq/hw-app-eth@6.42.9':
+    resolution: {integrity: sha512-rjvZNVYrXBvyhGpx0f1SPf6T4LSKl0mJsbtFVmKjAstXTOEgLVf/pyzUH2EBRH12to78uQiMTKM6nczgKnX3bw==}
 
   '@ledgerhq/hw-app-eth@6.45.19':
     resolution: {integrity: sha512-NsHx0n1tsKYPnbSeetCcrFzhBMe6YuNcMvOIs5KfBhbdS5Ey8ADtHWetqAPAQIJXzVJ8R4QZ5eLrbrYh8A9D3Q==}
@@ -1496,9 +1496,6 @@ packages:
     resolution: {integrity: sha512-1mKWm3LyGOgmaYlAiqbmaGoupOZHbj2Kow5sXLxKZzQa4kFvQuUdinYOWhs7T8hqJyAkz9WlHYyKM7aIs8kjNg==}
     deprecated: This package is no longer maintained. Use @ledgerhq/device-transport-kit-web-hid instead.
 
-  '@ledgerhq/hw-transport@5.51.1':
-    resolution: {integrity: sha512-6wDYdbWrw9VwHIcoDnqWBaDFyviyjZWv6H9vz9Vyhe4Qd7TIFmbTl/eWs6hZvtZBza9K8y7zD8ChHwRI4s9tSw==}
-
   '@ledgerhq/hw-transport@6.35.5':
     resolution: {integrity: sha512-P4+wtLewLWgxPtIb90h5kjpzXVlC6f4IBQBmvowVFkInvZt34ffXkX7wa5KfMzu4l3cqCcpNSqtPSCMp+0vuqg==}
 
@@ -1507,9 +1504,6 @@ packages:
 
   '@ledgerhq/live-env@2.42.0':
     resolution: {integrity: sha512-GFQ/GTML8hT2Nm2RaRig7YrXJC1GIxvdXuOW4EvaXFMmF+1OedmQ4x9DMRnhS5if2tBDeiBiRNyHQXgVI7voiQ==}
-
-  '@ledgerhq/logs@5.50.0':
-    resolution: {integrity: sha512-swKHYCOZUGyVt4ge0u8a7AwNcA//h4nx5wIi0sruGye1IJ5Cva0GyK9L2/WdX+kWVTKp92ZiEo1df31lrWGPgA==}
 
   '@ledgerhq/logs@6.17.0':
     resolution: {integrity: sha512-yra33g5q/AU7+PwAws+GaVpQGUuxnDREjVBnviJjcaJLVKuLzI4pnj8Bd3nY3fypM5k1yZEYKEXfUuGFUjP2+w==}
@@ -3143,8 +3137,8 @@ packages:
   '@zondax/filecoin-signing-tools@0.18.6':
     resolution: {integrity: sha512-dJZ5vpvv1DQ2h/45RsjcOmLohugvanTCbmEDTTRmWradWhD09S+X6r4VTMt2KY8MN19Mz16K0OLrNIaSc2C2YA==}
 
-  '@zondax/ledger-filecoin@0.11.2':
-    resolution: {integrity: sha512-S7dTCxSiB9cBQQc2zhLKQolU3EPVQD2tozXKnd5XTfIqBMkFP8Hi/6f7u3a196V3knMR62Sf4gsEM/cVV5QhAg==}
+  '@zondax/ledger-filecoin@2.0.4':
+    resolution: {integrity: sha512-z1JX/c2mDjNWEr86Od9/IfpJcWytYoF78vK8L1ttoB85nkBRnmx8TiaU1J7tgptc2gcs1bdibAAc/IFTK56jEA==}
 
   accepts@1.3.8:
     resolution: {integrity: sha512-PYAthTa2m2VKxuvSD3DPC/Gy+U+sOA1LAuT8mkmRuvw+NACSaeXEQ+NHcVF7rONl6qcaxV3Uuemwawk+7+SJLw==}
@@ -6927,10 +6921,6 @@ packages:
   run-parallel@1.2.0:
     resolution: {integrity: sha512-5l4VyZR86LZ/lDxZTR6jqL8AFE2S0IFLMP26AbjsLVADxHdhB/c0GUsH+y39UfCi3dzz8OlQuPmnaJOMoDHQBA==}
 
-  rxjs@6.6.7:
-    resolution: {integrity: sha512-hTdwr+7yYNIT5n4AMYp85KA6yw2Va0FLa3Rguvbpa4W3I5xynaBZo41cM3XM+4Q6fRMj3sBYIR1VAmZMXYJvRQ==}
-    engines: {npm: '>=2.0.0'}
-
   rxjs@7.8.2:
     resolution: {integrity: sha512-dhKf903U/PQZY6boNNtAGdWbG85WAbjT/1xYoZIC7FAY0yWapOBQVsVrDl58W86//e1VpMNBtRV4MaXfdMySFA==}
 
@@ -7775,6 +7765,9 @@ packages:
 
   value-equal@1.0.1:
     resolution: {integrity: sha512-NOJ6JZCAWr0zlxZt+xqCHNTEKOsrks2HQd4MqhP1qy4z1SkbEP467eNx6TgDKXMvUOb+OENfJCZwM+16n7fRfw==}
+
+  varint@6.0.0:
+    resolution: {integrity: sha512-cXEIW6cfr15lFv563k4GuVuW/fiwjknytD37jIOLSdSWuOI6WnO/oKwmP2FQTU2l01LP8/M5TSAJpzUaGe3uWg==}
 
   varuint-bitcoin@1.1.2:
     resolution: {integrity: sha512-4EVb+w4rx+YfVM32HQX42AbbT7/1f5zwAYhIujKXKk8NQK+JfRVl3pqT3hjNn/L+RstigmGGKVwHA/P0wgITZw==}
@@ -8711,7 +8704,7 @@ snapshots:
 
   '@floating-ui/utils@0.2.12': {}
 
-  '@glif/filecoin-address@3.0.12(bufferutil@4.1.0)':
+  '@glif/filecoin-address@4.0.0(bufferutil@4.1.0)':
     dependencies:
       blakejs: 1.2.1
       borc: 3.0.0
@@ -8722,9 +8715,9 @@ snapshots:
       - bufferutil
       - utf-8-validate
 
-  '@glif/filecoin-message@3.0.12(bufferutil@4.1.0)':
+  '@glif/filecoin-message@4.0.0(bufferutil@4.1.0)':
     dependencies:
-      '@glif/filecoin-address': 3.0.12(bufferutil@4.1.0)
+      '@glif/filecoin-address': 4.0.0(bufferutil@4.1.0)
       bignumber.js: 9.1.2
       multiformats: 9.9.0
       uint8arrays: 3.1.1
@@ -8732,30 +8725,30 @@ snapshots:
       - bufferutil
       - utf-8-validate
 
-  '@glif/filecoin-number@3.0.15':
+  '@glif/filecoin-number@4.0.0':
     dependencies:
       bent: 7.3.12
       bignumber.js: 9.0.1
       bn.js: 5.2.5
 
-  '@glif/filecoin-rpc-client@3.0.2(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)':
+  '@glif/filecoin-rpc-client@4.0.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)':
     dependencies:
       axios: 1.22.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
     transitivePeerDependencies:
       - debug
       - supports-color
 
-  '@glif/filecoin-wallet-provider@3.0.15(bufferutil@4.1.0)(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)':
+  '@glif/filecoin-wallet-provider@4.0.0(bufferutil@4.1.0)(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)':
     dependencies:
       '@chainsafe/filsnap-types': 2.1.3
-      '@glif/filecoin-address': 3.0.12(bufferutil@4.1.0)
-      '@glif/filecoin-message': 3.0.12(bufferutil@4.1.0)
-      '@glif/filecoin-number': 3.0.15
-      '@glif/filecoin-rpc-client': 3.0.2(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
+      '@glif/filecoin-address': 4.0.0(bufferutil@4.1.0)
+      '@glif/filecoin-message': 4.0.0(bufferutil@4.1.0)
+      '@glif/filecoin-number': 4.0.0
+      '@glif/filecoin-rpc-client': 4.0.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
       '@ledgerhq/hw-transport': 6.35.6
       '@ledgerhq/hw-transport-webhid': 6.36.0
       '@zondax/filecoin-signing-tools': 0.18.6(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
-      '@zondax/ledger-filecoin': 0.11.2
+      '@zondax/ledger-filecoin': 2.0.4(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
       bignumber.js: 9.0.1
       bluebird: 3.7.2
     transitivePeerDependencies:
@@ -9170,12 +9163,15 @@ snapshots:
       - debug
       - supports-color
 
-  '@ledgerhq/devices@5.51.1':
+  '@ledgerhq/cryptoassets@13.13.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)':
     dependencies:
-      '@ledgerhq/errors': 5.50.0
-      '@ledgerhq/logs': 5.50.0
-      rxjs: 6.6.7
-      semver: 7.6.2
+      '@ledgerhq/live-env': 2.42.0
+      axios: 1.22.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
+      bs58check: 2.1.2
+      invariant: 2.2.4
+    transitivePeerDependencies:
+      - debug
+      - supports-color
 
   '@ledgerhq/devices@8.16.0':
     dependencies:
@@ -9197,8 +9193,6 @@ snapshots:
     transitivePeerDependencies:
       - debug
       - supports-color
-
-  '@ledgerhq/errors@5.50.0': {}
 
   '@ledgerhq/errors@6.37.0': {}
 
@@ -9227,6 +9221,26 @@ snapshots:
       sha.js: 2.4.12
       tiny-secp256k1: 1.1.7
       varuint-bitcoin: 1.1.2
+
+  '@ledgerhq/hw-app-eth@6.42.9(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)':
+    dependencies:
+      '@ethersproject/abi': 5.8.0
+      '@ethersproject/rlp': 5.8.0
+      '@ethersproject/transactions': 5.8.0
+      '@ledgerhq/cryptoassets-evm-signatures': 13.7.1(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
+      '@ledgerhq/domain-service': 1.8.11(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
+      '@ledgerhq/errors': 6.37.0
+      '@ledgerhq/evm-tools': 1.13.1(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
+      '@ledgerhq/hw-transport': 6.35.6
+      '@ledgerhq/hw-transport-mocker': 6.34.6
+      '@ledgerhq/logs': 6.17.0
+      '@ledgerhq/types-live': 6.116.0
+      axios: 1.22.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
+      bignumber.js: 9.1.2
+      semver: 7.6.2
+    transitivePeerDependencies:
+      - debug
+      - supports-color
 
   '@ledgerhq/hw-app-eth@6.45.19(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)':
     dependencies:
@@ -9268,12 +9282,6 @@ snapshots:
       '@ledgerhq/hw-transport': 6.35.5
       '@ledgerhq/logs': 6.17.0
 
-  '@ledgerhq/hw-transport@5.51.1':
-    dependencies:
-      '@ledgerhq/devices': 5.51.1
-      '@ledgerhq/errors': 5.50.0
-      events: 3.3.0
-
   '@ledgerhq/hw-transport@6.35.5':
     dependencies:
       '@ledgerhq/devices': 8.16.0
@@ -9292,8 +9300,6 @@ snapshots:
     dependencies:
       rxjs: 7.8.2
       utility-types: 3.11.0
-
-  '@ledgerhq/logs@5.50.0': {}
 
   '@ledgerhq/logs@6.17.0': {}
 
@@ -11433,10 +11439,16 @@ snapshots:
       - debug
       - supports-color
 
-  '@zondax/ledger-filecoin@0.11.2':
+  '@zondax/ledger-filecoin@2.0.4(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)':
     dependencies:
       '@babel/runtime': 7.29.7
-      '@ledgerhq/hw-transport': 5.51.1
+      '@ledgerhq/cryptoassets': 13.13.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
+      '@ledgerhq/hw-app-eth': 6.42.9(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
+      '@ledgerhq/hw-transport': 6.35.6
+      varint: 6.0.0
+    transitivePeerDependencies:
+      - debug
+      - supports-color
 
   accepts@1.3.8:
     dependencies:
@@ -16152,10 +16164,6 @@ snapshots:
       queue-microtask: 1.2.3
     optional: true
 
-  rxjs@6.6.7:
-    dependencies:
-      tslib: 1.14.1
-
   rxjs@7.8.2:
     dependencies:
       tslib: 2.8.1
@@ -17139,6 +17147,8 @@ snapshots:
       convert-source-map: 2.0.0
 
   value-equal@1.0.1: {}
+
+  varint@6.0.0: {}
 
   varuint-bitcoin@1.1.2:
     dependencies:
