@@ -1,0 +1,26 @@
+diff --git a/chrome/installer/mac/signing/parts.py b/chrome/installer/mac/signing/parts.py
+index ecac8f56905992b9120ac74593dd4af0ba7b1324..8a7f5ee4d965a07d41d45c6aef75a5dcc8055317 100644
+--- a/chrome/installer/mac/signing/parts.py
++++ b/chrome/installer/mac/signing/parts.py
+@@ -156,6 +156,7 @@ def get_parts(config):
+             verify_options=verify_options,
+         )
+ 
++    parts = BraveModifyPartsForSigning(parts, config)
+     return parts
+ 
+ 
+@@ -223,6 +224,7 @@ async def sign_chrome(paths, config, sign_framework=False):
+                 continue
+             signing.sign_part(paths, config, part)
+ 
++        GenerateBraveWidevineSigFile(paths, config, parts['framework'])
+         # Sign the framework bundle.
+         signing.sign_part(paths, config, parts['framework'])
+ 
+@@ -284,3 +286,5 @@ def _sanity_check_version_keys(paths, parts):
+                     cf_version, ks_version
+                 )
+             )
++import pathlib, sys; sys.path.append(str(next(p / 'brave/script' for p in pathlib.Path(__file__).resolve().parents if (p / 'brave/script').is_dir())))
++from brave_chromium_utils import inline_file; inline_file("//brave/chromium_src/chrome/installer/mac/signing/parts.py", globals(), locals())

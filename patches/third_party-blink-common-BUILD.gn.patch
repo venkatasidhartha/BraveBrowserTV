@@ -1,0 +1,28 @@
+diff --git a/third_party/blink/common/BUILD.gn b/third_party/blink/common/BUILD.gn
+index 3551692dac97cb9b2ffcbdc79edc91d6bb93c8d3..cc73fa4ff6ffc21810e906366889f615cbc094f1 100644
+--- a/third_party/blink/common/BUILD.gn
++++ b/third_party/blink/common/BUILD.gn
+@@ -2,6 +2,7 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//brave/third_party/blink/common/sources.gni")
+ import("//build/config/features.gni")
+ import("//build/config/rust.gni")
+ import("//build/nocompile.gni")
+@@ -332,6 +333,7 @@ source_set("common") {
+     "//ui/events/mojom:event_latency_metadata_mojom",
+     "//ui/latency/mojom:shared_mojom_traits",
+   ]
++  deps += brave_blink_common_deps
+ 
+   if (is_android) {
+     sources += [
+@@ -467,6 +469,7 @@ source_set("common_unittests_sources") {
+     "//v8",
+     "//v8:v8_libplatform",
+   ]
++  deps += brave_blink_common_deps
+ 
+   if (enable_nocompile_tests) {
+     deps += [ ":blink_common_nocompile_tests" ]

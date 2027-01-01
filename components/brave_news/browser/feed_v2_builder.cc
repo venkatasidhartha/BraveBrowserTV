@@ -1,0 +1,586 @@
+// Copyright (c) 2023 The Brave Authors. All rights reserved.
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this file,
+// You can obtain one at https://mozilla.org/MPL/2.0/.
+
+#include "brave/components/brave_news/browser/feed_v2_builder.h"
+
+#include <algorithm>
+#include <iterator>
+#include <optional>
+#include <string>
+#include <tuple>
+#include <utility>
+#include <vector>
+
+#include "base/check.h"
+#include "base/containers/flat_map.h"
+#include "base/containers/map_util.h"
+#include "base/containers/span.h"
+#include "base/functional/bind.h"
+#include "base/logging.h"
+#include "base/memory/weak_ptr.h"
+#include "base/strings/string_number_conversions.h"
+#include "base/time/time.h"
+#include "base/trace_event/trace_event.h"
+#include "brave/components/brave_news/browser/background_history_querier.h"
+#include "brave/components/brave_news/browser/channels_controller.h"
+#include "brave/components/brave_news/browser/feed_fetcher.h"
+#include "brave/components/brave_news/browser/feed_generation_info.h"
+#include "brave/components/brave_news/browser/feed_sampling.h"
+#include "brave/components/brave_news/browser/peeking_card.h"
+#include "brave/components/brave_news/browser/publishers_controller.h"
+#include "brave/components/brave_news/browser/signal_calculator.h"
+#include "brave/components/brave_news/browser/topics_fetcher.h"
+#include "brave/components/brave_news/common/brave_news.mojom.h"
+#include "brave/components/brave_news/common/features.h"
+#include "brave/components/brave_news/common/subscriptions_snapshot.h"
+#include "mojo/public/cpp/bindings/pending_remote.h"
+#include "services/network/public/cpp/shared_url_loader_factory.h"
+#include "third_party/abseil-cpp/absl/container/flat_hash_map.h"
+
+namespace brave_news {
+
+namespace {
+
+// Creates a peeking card picker bound to the given FeedGenerationInfo's
+// subscriptions and top story URLs. The returned lambda captures by value,
+// so it is safe to use after the FeedGenerationInfo is moved.
+auto MakePeekingPicker(FeedGenerationInfo& info) {
+  auto subscriptions = info.subscriptions();
+  auto top_story_urls = GetTopStoryUrls(info.topics());
+  return [subscriptions = std::move(subscriptions),
+          top_story_urls =
+              std::move(top_story_urls)](const ArticleInfos& articles) {
+    return PickPeekingCard(subscriptions, top_story_urls, articles);
+  };
+}
+
+// Returns a tuple of the feed hash and the number of subscribed publishers.
+std::tuple<std::string, size_t> GetFeedHashAndSubscribedCount(
+    const Channels& channels,
+    const Publishers& publishers,
+    const ETags& etags) {
+  std::vector<std::string> hash_items;
+  size_t subscribed_count = 0;
+
+  for (const auto& [channel_id, channel] : channels) {
+    if (!channel->subscribed_locales.empty()) {
+      hash_items.push_back(channel_id);
+      subscribed_count++;
+    }
+  }
+
+  for (const auto& [id, publisher] : publishers) {
+    if (publisher->user_enabled_status == mojom::UserEnabled::ENABLED ||
+        publisher->type == mojom::PublisherType::DIRECT_SOURCE) {
+      hash_items.push_back(id);
+      subscribed_count++;
+    }
+
+    // Disabling a publisher should also change the hash, as it will affect what
+    // articles can be shown.
+    if (publisher->user_enabled_status == mojom::UserEnabled::DISABLED) {
+      hash_items.push_back(id + "_disabled");
+    }
+  }
+
+  for (const auto& [region, etag] : etags) {
+    hash_items.push_back(region + etag);
+  }
+
+  std::hash<std::string> hasher;
+  std::string hash;
+
+  for (const auto& hash_item : hash_items) {
+    hash = base::NumberToString(hasher(hash + hash_item));
+  }
+
+  return {hash, subscribed_count};
+}
+
+// Generates a standard block:
+// 1. Hero Article
+// 2. 1 - 5 Inline Articles
+std::vector<mojom::FeedItemV2Ptr> GenerateBlock(FeedGenerationInfo& info,
+                                                PickArticles hero_picker,
+                                                PickArticles article_picker) {
+  DVLOG(1) << __FUNCTION__;
+  std::vector<mojom::FeedItemV2Ptr> result;
+  if (info.GetArticleInfos().empty()) {
+    return result;
+  }
+
+  auto hero_article = info.PickAndConsume(hero_picker);
+
+  // We might not be able to generate a hero card, if none of the articles in
+  // this feed have an image.
+  if (hero_article) {
+    result.push_back(mojom::FeedItemV2::NewHero(
+        mojom::HeroArticle::New(std::move(hero_article))));
+  }
+
+  const int block_min_inline = features::kBraveNewsMinBlockCards.Get();
+  const int block_max_inline = features::kBraveNewsMaxBlockCards.Get();
+  auto follow_count = GetNormal(block_min_inline, block_max_inline + 1);
+  for (auto i = 0; i < follow_count; ++i) {
+    auto generated = info.PickAndConsume(article_picker);
+    if (!generated) {
+      DVLOG(1) << "Failed to generate article";
+      continue;
+    }
+    result.push_back(mojom::FeedItemV2::NewArticle(
+        mojom::Article::New(std::move(generated), /*is_discover=*/false)));
+  }
+
+  return result;
+}
+
+}  // namespace
+
+FeedV2Builder::UpdateRequest::UpdateRequest(SubscriptionsSnapshot subscriptions,
+                                            UpdateSettings settings,
+                                            UpdateCallback callback)
+    : settings(std::move(settings)), subscriptions(std::move(subscriptions)) {
+  callbacks.push_back(std::move(callback));
+}
+FeedV2Builder::UpdateRequest::~UpdateRequest() = default;
+FeedV2Builder::UpdateRequest::UpdateRequest(UpdateRequest&&) = default;
+FeedV2Builder::UpdateRequest& FeedV2Builder::UpdateRequest::operator=(
+    UpdateRequest&&) = default;
+bool FeedV2Builder::UpdateRequest::IsSufficient(
+    const UpdateSettings& other_settings) {
+  return !((other_settings.feed && !settings.feed) ||
+           (other_settings.signals && !settings.signals) ||
+           (other_settings.topics && !settings.topics));
+}
+
+void FeedV2Builder::UpdateRequest::AlsoUpdate(
+    const UpdateSettings& other_settings,
+    UpdateCallback callback) {
+  settings.feed |= other_settings.feed;
+  settings.signals |= other_settings.signals;
+  settings.topics |= other_settings.topics;
+  callbacks.push_back(std::move(callback));
+}
+
+// static
+mojom::FeedV2Ptr FeedV2Builder::GenerateBasicFeed(FeedGenerationInfo info,
+                                                  PickArticles pick_hero,
+                                                  PickArticles pick_article,
+                                                  PickArticles pick_peeking) {
+  DVLOG(1) << __FUNCTION__;
+  auto feed = mojom::FeedV2::New();
+
+  while (!info.GetArticleInfos().empty()) {
+    auto items = GenerateBlock(
+        info, feed->items.empty() ? pick_peeking : pick_hero, pick_article);
+    if (items.empty()) {
+      break;
+    }
+
+    std::ranges::move(items, std::back_inserter(feed->items));
+  }
+
+  return feed;
+}
+
+FeedV2Builder::FeedV2Builder(
+    PublishersController& publishers_controller,
+    ChannelsController& channels_controller,
+    BackgroundHistoryQuerier& history_querier,
+    scoped_refptr<network::SharedURLLoaderFactory> url_loader_factory,
+    base::WeakPtr<DirectFeedFetcher::Delegate> direct_feed_fetcher_delegate)
+    : publishers_controller_(publishers_controller),
+      channels_controller_(channels_controller),
+      fetcher_(publishers_controller,
+               url_loader_factory,
+               direct_feed_fetcher_delegate),
+      topics_fetcher_(url_loader_factory),
+      signal_calculator_(publishers_controller,
+                         channels_controller,
+                         history_querier) {}
+
+FeedV2Builder::~FeedV2Builder() = default;
+
+void FeedV2Builder::AddListener(
+    mojo::PendingRemote<mojom::FeedListener> listener) {
+  auto id = listeners_.Add(std::move(listener));
+
+  auto* instance = listeners_.Get(id);
+  CHECK(instance);
+
+  instance->OnUpdateAvailable(hash_);
+}
+
+void FeedV2Builder::BuildFollowingFeed(
+    const SubscriptionsSnapshot& subscriptions,
+    BuildFeedCallback callback) {
+  GenerateFeed(
+      subscriptions, {.signals = true},
+      mojom::FeedV2Type::NewFollowing(mojom::FeedV2FollowingType::New()),
+      base::BindOnce([](FeedGenerationInfo info) {
+        auto peeking_picker = MakePeekingPicker(info);
+        return GenerateBasicFeed(std::move(info), &PickRoulette, &PickRoulette,
+                                 peeking_picker);
+      }),
+      std::move(callback));
+}
+
+void FeedV2Builder::BuildChannelFeed(const SubscriptionsSnapshot& subscriptions,
+                                     const std::string& channel,
+                                     BuildFeedCallback callback) {
+  GenerateFeed(
+      subscriptions, {.signals = true},
+      mojom::FeedV2Type::NewChannel(mojom::FeedV2ChannelType::New(channel)),
+      base::BindOnce(
+          [](std::string channel, FeedGenerationInfo info) {
+            FeedItems feed_items;
+            for (const auto& item : info.raw_feed_items()) {
+              if (!item->is_article()) {
+                continue;
+              }
+
+              auto* publisher = base::FindPtrOrNull(
+                  info.publishers(), item->get_article()->data->publisher_id);
+              if (!publisher) {
+                continue;
+              }
+
+              const auto& locale = info.locale();
+
+              auto locale_info_it = std::ranges::find_if(
+                  publisher->locales, [&locale](const auto& locale_info) {
+                    return locale == locale_info->locale;
+                  });
+              if (locale_info_it == publisher->locales.end()) {
+                continue;
+              }
+
+              if (!std::ranges::contains(locale_info_it->get()->channels,
+                                         channel)) {
+                continue;
+              }
+
+              feed_items.push_back(item->Clone());
+            }
+
+            info.raw_feed_items() = std::move(feed_items);
+            auto peeking_picker = MakePeekingPicker(info);
+            return GenerateBasicFeed(std::move(info), &PickRoulette,
+                                     &PickRoulette, peeking_picker);
+          },
+          channel),
+      std::move(callback));
+}
+
+void FeedV2Builder::BuildPublisherFeed(
+    const SubscriptionsSnapshot& subscriptions,
+    const std::string& publisher_id,
+    BuildFeedCallback callback) {
+  GenerateFeed(
+      subscriptions, {.signals = true},
+      mojom::FeedV2Type::NewPublisher(
+          mojom::FeedV2PublisherType::New(publisher_id)),
+      base::BindOnce(
+          [](const std::string& publisher_id, FeedGenerationInfo info) {
+            FeedItems items;
+
+            for (const auto& item : info.raw_feed_items()) {
+              if (!item->is_article()) {
+                continue;
+              }
+              if (item->get_article()->data->publisher_id != publisher_id) {
+                continue;
+              }
+
+              items.push_back(item->Clone());
+            }
+
+            // Sort by publish time.
+            std::ranges::sort(items, [](const auto& a, const auto& b) {
+              return a->get_article()->data->publish_time >
+                     b->get_article()->data->publish_time;
+            });
+
+            // Override the raw feed items.
+            info.raw_feed_items() = std::move(items);
+
+            return GenerateBasicFeed(std::move(info), &PickFirstIndex,
+                                     &PickFirstIndex, &PickFirstIndex);
+          },
+          publisher_id),
+      std::move(callback));
+}
+
+void FeedV2Builder::GetSignals(const SubscriptionsSnapshot& subscriptions,
+                               GetSignalsCallback callback) {
+  UpdateData(subscriptions, {.signals = true},
+             base::BindOnce(
+                 [](base::WeakPtr<FeedV2Builder> builder,
+                    GetSignalsCallback callback) {
+                   if (!builder) {
+                     return;
+                   }
+                   std::vector<std::pair<std::string, Signal>> signals_pairs;
+                   std::ranges::transform(
+                       builder->signals_, std::back_inserter(signals_pairs),
+                       [](const auto& item) {
+                         return std::make_pair(item.first,
+                                               item.second->Clone());
+                       });
+                   //  Create a flat map using O(N log N) ctor instead of O(N^2)
+                   //  insertion
+                   base::flat_map<std::string, Signal> signals(
+                       std::move(signals_pairs));
+                   std::move(callback).Run(std::move(signals));
+                 },
+                 weak_ptr_factory_.GetWeakPtr(), std::move(callback)));
+}
+
+void FeedV2Builder::GetLatestHash(const SubscriptionsSnapshot& subscriptions,
+                                  bool refetch_data,
+                                  HashCallback callback) {
+  UpdateData(
+      subscriptions,
+      {.signals = true, .feed = refetch_data, .topics = refetch_data},
+      base::BindOnce(
+          [](base::WeakPtr<FeedV2Builder> builder,
+             const SubscriptionsSnapshot& subscriptions,
+             HashCallback callback) {
+            if (!builder) {
+              return;
+            }
+            const auto& publishers =
+                builder->publishers_controller_->last_publishers();
+            auto channels =
+                builder->channels_controller_->GetChannelsFromPublishers(
+                    publishers, subscriptions);
+            std::tie(builder->hash_, builder->subscribed_count_) =
+                GetFeedHashAndSubscribedCount(channels, publishers,
+                                              builder->feed_etags_);
+            std::move(callback).Run(builder->hash_);
+          },
+          weak_ptr_factory_.GetWeakPtr(), subscriptions, std::move(callback)));
+}
+
+void FeedV2Builder::UpdateData(const SubscriptionsSnapshot& subscriptions,
+                               UpdateSettings settings,
+                               UpdateCallback callback) {
+  if (current_update_) {
+    if (current_update_->IsSufficient(settings)) {
+      current_update_->callbacks.push_back(std::move(callback));
+    } else {
+      if (!next_update_) {
+        next_update_.emplace(subscriptions, std::move(settings),
+                             std::move(callback));
+      } else {
+        // Use the most recent subscription data we have.
+        next_update_->subscriptions = subscriptions;
+        next_update_->AlsoUpdate(std::move(settings), std::move(callback));
+      }
+    }
+    return;
+  }
+
+  current_update_.emplace(subscriptions, std::move(settings),
+                          std::move(callback));
+
+  PrepareAndFetch();
+}
+
+void FeedV2Builder::PrepareAndFetch() {
+  DVLOG(1) << __FUNCTION__;
+  CHECK(current_update_);
+
+  if (current_update_->settings.signals) {
+    signals_.clear();
+  }
+
+  if (current_update_->settings.feed) {
+    raw_feed_items_.clear();
+  }
+
+  if (current_update_->settings.topics) {
+    topics_.clear();
+  }
+
+  FetchFeed();
+}
+
+void FeedV2Builder::FetchFeed() {
+  DVLOG(1) << __FUNCTION__;
+  CHECK(current_update_);
+
+  // Don't refetch the feed if we have items (clearing the items will trigger a
+  // refresh).
+  if (!raw_feed_items_.empty()) {
+    // Note: This isn't ideal because we double move the raw_feed_items and
+    // etags, but it makes the algorithm easier to follow. We have items, so
+    // there was no connection error.
+    OnFetchedFeed(std::move(raw_feed_items_), std::move(feed_etags_),
+                  /*connection_error=*/false);
+    return;
+  }
+
+  fetcher_.FetchFeed(
+      current_update_->subscriptions,
+      base::BindOnce(&FeedV2Builder::OnFetchedFeed,
+                     // Unretained is safe here because the FeedFetcher is owned
+                     // by this and uses weak pointers internally.
+                     base::Unretained(this)));
+}
+
+void FeedV2Builder::OnFetchedFeed(FeedItems items,
+                                  ETags tags,
+                                  bool connection_error) {
+  DVLOG(1) << __FUNCTION__;
+
+  raw_feed_items_ = std::move(items);
+  feed_etags_ = std::move(tags);
+  feed_connection_error_ = connection_error;
+
+  CalculateSignals();
+}
+
+void FeedV2Builder::CalculateSignals() {
+  DVLOG(1) << __FUNCTION__;
+  CHECK(current_update_);
+
+  // Don't recalculate the signals unless they've been cleared.
+  if (!signals_.empty()) {
+    // Note: We double move signals here because it makes the algorithm easier
+    // to follow.
+    OnCalculatedSignals(std::move(signals_));
+    return;
+  }
+
+  signal_calculator_.GetSignals(
+      current_update_->subscriptions, raw_feed_items_,
+      base::BindOnce(
+          &FeedV2Builder::OnCalculatedSignals,
+          // Unretained is safe here because we own the SignalCalculator, and it
+          // uses WeakPtr for its internal callbacks.
+          base::Unretained(this)));
+}
+
+void FeedV2Builder::OnCalculatedSignals(Signals signals) {
+  DVLOG(1) << __FUNCTION__;
+
+  signals_ = std::move(signals);
+  GetTopics();
+}
+
+void FeedV2Builder::GetTopics() {
+  DVLOG(1) << __FUNCTION__;
+
+  // Don't refetch topics, unless we need to.
+  if (!topics_.empty()) {
+    OnGotTopics(std::move(topics_));
+    return;
+  }
+
+  topics_fetcher_.GetTopics(publishers_controller_->GetLastLocale(),
+                            base::BindOnce(&FeedV2Builder::OnGotTopics,
+                                           weak_ptr_factory_.GetWeakPtr()));
+}
+
+void FeedV2Builder::OnGotTopics(TopicsResult topics) {
+  DVLOG(1) << __FUNCTION__ << " (topic count: " << topics.size() << ")";
+  topics_ = std::move(topics);
+
+  NotifyUpdateCompleted();
+}
+
+void FeedV2Builder::NotifyUpdateCompleted() {
+  CHECK(current_update_);
+
+  // Recalculate the hash_ - this will be used to mark the source of generated
+  // feeds.
+  const auto& publishers = publishers_controller_->last_publishers();
+  auto channels = channels_controller_->GetChannelsFromPublishers(
+      publishers, current_update_->subscriptions);
+  std::tie(hash_, subscribed_count_) =
+      GetFeedHashAndSubscribedCount(channels, publishers, feed_etags_);
+
+  for (auto& callback : current_update_->callbacks) {
+    std::move(callback).Run();
+  }
+
+  // Notify listeners of updated hash.
+  for (const auto& listener : listeners_) {
+    listener->OnUpdateAvailable(hash_);
+  }
+
+  // Move |next_update_| into |current_update_|, and kick it off (if set).
+  current_update_ = std::move(next_update_);
+  next_update_ = std::nullopt;
+
+  if (current_update_) {
+    PrepareAndFetch();
+  }
+}
+
+void FeedV2Builder::GenerateFeed(const SubscriptionsSnapshot& subscriptions,
+                                 UpdateSettings settings,
+                                 mojom::FeedV2TypePtr type,
+                                 FeedGenerator generator,
+                                 BuildFeedCallback callback) {
+  UpdateData(
+      subscriptions, std::move(settings),
+      base::BindOnce(
+          [](const base::WeakPtr<FeedV2Builder> builder,
+             const SubscriptionsSnapshot& subscriptions,
+             mojom::FeedV2TypePtr type, FeedGenerator generate,
+             BuildFeedCallback callback) {
+            if (!builder) {
+              std::move(callback).Run(mojom::FeedV2::New());
+              return;
+            }
+
+            TRACE_EVENT_BEGIN("brave.news", "GenerateFeed", "feed_item_count",
+                              builder->raw_feed_items_.size());
+
+            const auto& publishers =
+                builder->publishers_controller_->last_publishers();
+            const auto& locale =
+                builder->publishers_controller_->GetLastLocale();
+
+            FeedGenerationInfo info(subscriptions, locale,
+                                    builder->raw_feed_items_, publishers,
+                                    builder->signals_, builder->topics_);
+
+            auto feed = std::move(generate).Run(std::move(info));
+            feed->construct_time = base::Time::Now();
+            feed->type = std::move(type);
+            feed->source_hash = builder->hash_;
+
+            if (feed->items.empty()) {
+              // If we have no subscribed items and we've loaded
+              // the list of publishers (which we might not have,
+              // if we're offline) then we're not subscribed to
+              // any feeds.
+              if (builder->subscribed_count_ == 0 && !publishers.empty()) {
+                feed->error = mojom::FeedV2Error::NoFeeds;
+                // If fetching Brave's feed failed because we couldn't reach the
+                // server, the user is likely offline. A failing direct (custom
+                // RSS) feed does not set this, so a single broken custom feed
+                // does not put the whole feed into a connection-error state.
+              } else if (builder->feed_connection_error_) {
+                feed->error = mojom::FeedV2Error::ConnectionError;
+                // Otherwise, we reached our sources but there are no articles
+                // to show (e.g. an empty or unparseable custom feed).
+              } else {
+                feed->error = mojom::FeedV2Error::NoArticles;
+              }
+            }
+
+            TRACE_EVENT_END("brave.news");
+
+            std::move(callback).Run(std::move(feed));
+          },
+          weak_ptr_factory_.GetWeakPtr(), subscriptions, std::move(type),
+          std::move(generator), std::move(callback)));
+}
+
+}  // namespace brave_news

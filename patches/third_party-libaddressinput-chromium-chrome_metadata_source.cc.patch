@@ -1,0 +1,13 @@
+diff --git a/third_party/libaddressinput/chromium/chrome_metadata_source.cc b/third_party/libaddressinput/chromium/chrome_metadata_source.cc
+index d7ea445aec70e598caaf0e0d7188a365d36053cb..f29fe923eeff3b79a1c10258d98192e29ff1c0f7 100644
+--- a/third_party/libaddressinput/chromium/chrome_metadata_source.cc
++++ b/third_party/libaddressinput/chromium/chrome_metadata_source.cc
+@@ -60,7 +60,7 @@ ChromeMetadataSource::Request::Request(
+ void ChromeMetadataSource::Download(const std::string& key,
+                                     const Callback& downloaded) {
+   GURL resource(validation_data_url_ + key);
+-  if (!resource.SchemeIsCryptographic()) {
++  if (/*!resource.SchemeIsCryptographic()*/ true) {  // bailing out early, feature disabled in Brave
+     downloaded(false, key, std::nullopt);
+     return;
+   }

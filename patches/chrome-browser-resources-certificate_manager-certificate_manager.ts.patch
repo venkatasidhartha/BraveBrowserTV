@@ -1,0 +1,9 @@
+diff --git a/chrome/browser/resources/certificate_manager/certificate_manager.ts b/chrome/browser/resources/certificate_manager/certificate_manager.ts
+index 6c74c4ca64fb412888f19c739c3cf0e512e3063a..64f1245aab611c9e896d8b9200ddea49bd949b94 100644
+--- a/chrome/browser/resources/certificate_manager/certificate_manager.ts
++++ b/chrome/browser/resources/certificate_manager/certificate_manager.ts
+@@ -492,4 +492,3 @@ declare global {
+   }
+ }
+ 
+-customElements.define(CertificateManagerElement.is, CertificateManagerElement);

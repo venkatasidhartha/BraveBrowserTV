@@ -1,0 +1,20 @@
+diff --git a/build/config/android/BUILD.gn b/build/config/android/BUILD.gn
+index b56db847b7bd14dc43df6004a311612bf226c6ec..1606c61061eb6a05be8c20c775e75b180deb3378 100644
+--- a/build/config/android/BUILD.gn
++++ b/build/config/android/BUILD.gn
+@@ -2,6 +2,7 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//brave/build/config/android/brave_compiler_ldflags.gni")
+ import("//build/config/android/config.gni")
+ import("//build/config/android/rules.gni")
+ import("//build/config/c++/c++.gni")
+@@ -55,6 +56,7 @@ config("compiler") {
+     # segments to be mapped adjacently, which breakpad relies on.
+     "-Wl,-z,max-page-size=$_max_page_size",
+   ]
++  ldflags += brave_build_config_android_compiler_ldflags
+ 
+   if (current_cpu == "arm64") {
+     rustflags = [

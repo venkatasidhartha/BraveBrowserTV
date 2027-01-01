@@ -1,0 +1,12 @@
+diff --git a/third_party/blink/renderer/core/html/canvas/canvas_async_blob_creator.cc b/third_party/blink/renderer/core/html/canvas/canvas_async_blob_creator.cc
+index a457013e7a407c13c0d7e0cd0c4faf8e67bb1641..7805421f289e516967bc4b7d467e554f83283260 100644
+--- a/third_party/blink/renderer/core/html/canvas/canvas_async_blob_creator.cc
++++ b/third_party/blink/renderer/core/html/canvas/canvas_async_blob_creator.cc
+@@ -188,6 +188,7 @@ CanvasAsyncBlobCreator::CanvasAsyncBlobCreator(
+         src_data_.reset(info, src_data_.addr(), src_data_.rowBytes());
+       }
+     }
++    BRAVE_CANVAS_ASYNC_BLOB_CREATOR
+   }
+ 
+   idle_task_status_ = kIdleTaskNotSupported;

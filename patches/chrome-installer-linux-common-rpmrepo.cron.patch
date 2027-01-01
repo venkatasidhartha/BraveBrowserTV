@@ -1,0 +1,14 @@
+diff --git a/chrome/installer/linux/common/rpmrepo.cron b/chrome/installer/linux/common/rpmrepo.cron
+index 7cb076f0cee91e0f88845f27c8294d3e36884d81..09170f5cda1aedaa338412dbbd4be9a8e4bb44bb 100755
+--- a/chrome/installer/linux/common/rpmrepo.cron
++++ b/chrome/installer/linux/common/rpmrepo.cron
+@@ -14,6 +14,9 @@
+ # setting "repo_add_once" to "true" or "false" as desired. An empty
+ # $DEFAULTS_FILE is the same as setting the value to "false".
+ 
++# Don't add the Chrome repo (brave/brave-browser#1967)
++exit 0
++
+ @@include@@../common/variables.include
+ 
+ @@include@@rpm.include

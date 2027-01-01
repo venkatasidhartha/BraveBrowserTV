@@ -1,0 +1,13 @@
+diff --git a/components/sync_sessions/synced_session.cc b/components/sync_sessions/synced_session.cc
+index bab6b4e38e5c6cf7c3f3b15a53b9e5bc0ca7100e..6f3ef9d3baee7f948e69015f70584145dc622fe8 100644
+--- a/components/sync_sessions/synced_session.cc
++++ b/components/sync_sessions/synced_session.cc
+@@ -107,7 +107,7 @@ sync_pb::TabNavigation SessionNavigationToSyncData(
+   // local storage: SessionStore does not enforce this so it is necessary to
+   // handle empty or invalid URLs here.
+   sync_data.set_virtual_url(navigation.virtual_url().is_valid()
+-                                ? navigation.virtual_url().spec()
++                                ? navigation.maybe_prefixed_virtual_url_spec()
+                                 : std::string());
+   sync_data.set_referrer(navigation.referrer_url().is_valid()
+                              ? navigation.referrer_url().spec()

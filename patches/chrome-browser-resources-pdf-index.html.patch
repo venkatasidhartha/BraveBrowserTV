@@ -1,0 +1,12 @@
+diff --git a/chrome/browser/resources/pdf/index.html b/chrome/browser/resources/pdf/index.html
+index 5618801085c99d3326d4497fe47e5a24d4f70ece..e1d24ca6699388fac8d7961e9b41cd3b3881ec67 100644
+--- a/chrome/browser/resources/pdf/index.html
++++ b/chrome/browser/resources/pdf/index.html
+@@ -3,6 +3,7 @@
+ <head>
+   <meta charset="utf-8">
+ 
++  <link rel="stylesheet" href="chrome://resources/brave/css/nala.css">
+   <link rel="stylesheet" href="chrome://resources/css/text_defaults_md.css">
+   <link rel="stylesheet" href="index.css">
+   <style>

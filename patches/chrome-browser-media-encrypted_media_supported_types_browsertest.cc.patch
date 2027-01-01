@@ -1,0 +1,17 @@
+diff --git a/chrome/browser/media/encrypted_media_supported_types_browsertest.cc b/chrome/browser/media/encrypted_media_supported_types_browsertest.cc
+index 87bb935e2a79cb0804f2d52ed565f4d106c0b026..50405aa107298efb6f6827250095691e94fbda7e 100644
+--- a/chrome/browser/media/encrypted_media_supported_types_browsertest.cc
++++ b/chrome/browser/media/encrypted_media_supported_types_browsertest.cc
+@@ -528,7 +528,11 @@ class EncryptedMediaSupportedTypesTest : public InProcessBrowserTest {
+     // capabilities which won't indicate support when running the tests.
+     // TODO(crbug.com/40226210): Fix this so that we can inject HEVC support on
+     // Windows.
+-    EXPECT_UNSUPPORTED(hevc_supported);
++    if (media::FFmpegSupportsHEVC()) {
++      EXPECT_ECK_PROPRIETARY(hevc_supported);
++    } else {
++      EXPECT_UNSUPPORTED(hevc_supported);
++    }
+ #elif BUILDFLAG(IS_MAC)
+     // Browser tests disable accelerated video decode on Mac VMs (see
+     // content/public/test/test_launcher.cc), so HEVC isn't supported there.

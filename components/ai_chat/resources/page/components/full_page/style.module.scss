@@ -1,0 +1,156 @@
+// Copyright (c) 2024 The Brave Authors. All rights reserved.
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this file,
+// you can obtain one at https://mozilla.org/MPL/2.0/.
+
+.fullscreen {
+  display: flex;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  position: relative;
+  background: var(--leo-color-page-background);
+}
+
+.mobile {
+  & .content {
+    border: none;
+    border-radius: 0;
+    margin: 0;
+  }
+
+  & .left {
+    min-width: 0;
+  }
+}
+
+.content {
+  border: 1px solid var(--leo-color-divider-faint);
+  border-radius: var(--leo-radius-m);
+  flex: 1 1 0%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  // Keep z-indexes inside the conversation (e.g. the sticky progress bubble)
+  // from stacking above the sidebar drawer and its scrim.
+  isolation: isolate;
+  background: var(--leo-color-container-background);
+  margin: var(--leo-spacing-m) var(--leo-spacing-m) var(--leo-spacing-m) 0;
+}
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  background: var(--leo-color-dialogs-scrim-background);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+
+  &.open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  &.animated {
+    transition:
+      opacity 200ms cubic-bezier(0.77, 0, 0.175, 1),
+      visibility 200ms allow-discrete;
+  }
+
+  &.animated.open {
+    transition-duration: 200ms, 0s;
+  }
+}
+
+.aside {
+  --navigation-width: 320px;
+  --animation-duration: 200ms;
+  width: 0;
+  opacity: 0;
+  visibility: hidden;
+  height: 100%;
+  overflow: hidden;
+  background: var(--leo-color-page-background);
+
+  &.open {
+    width: var(--navigation-width);
+    opacity: 1;
+    visibility: visible;
+  }
+
+  &.animated {
+    transition:
+      width var(--animation-duration) cubic-bezier(0.77, 0, 0.175, 1),
+      opacity var(--animation-duration) cubic-bezier(0.77, 0, 0.175, 1),
+      visibility var(--animation-duration) allow-discrete;
+  }
+
+  // Become visible right away when opening so the filter input can take focus
+  // on the first frame, and only hide once the closing animation ends.
+  &.animated.open {
+    transition-duration:
+      var(--animation-duration), var(--animation-duration), 0s;
+  }
+
+  @media (max-width: 1024px) {
+    // Cap the drawer width on wider narrow viewports while leaving at least
+    // 52px of the page visible on small screens.
+    --navigation-width: min(360px, calc(100vw - 52px));
+    position: fixed;
+    z-index: 2;
+    box-shadow:
+      0px var(--leo-elevation-xxs, 1px) 0px 0px
+        var(--leo-color-elevation-primary, rgba(0, 0, 0, 0.05)),
+      0px var(--leo-elevation-xs, 4px) var(--leo-elevation-xs, 16px) -2px
+        var(--leo-color-elevation-secondary, rgba(0, 0, 0, 0.1));
+  }
+}
+
+.nav {
+  // Ensure navigation content always stays at full-width even when animation
+  // is decreasing the width of the parent
+  width: var(--navigation-width);
+  // Ensure fills the height so that there's enough space for the conversation
+  // item context menu
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.left {
+  --rail-width: 52px;
+  min-width: var(--rail-width);
+}
+
+.rail {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 3;
+  box-sizing: border-box;
+  width: var(--rail-width);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--leo-spacing-3xl);
+  padding: 22px var(--leo-spacing-xl);
+  background: var(--leo-color-page-background);
+  color: var(--leo-color-icon-default);
+}
+
+.railLogo {
+  --leo-icon-size: var(--leo-icon-m);
+}
+
+.railActions {
+  --leo-icon-size: var(--leo-icon-m);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--leo-spacing-xl);
+}

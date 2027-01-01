@@ -1,0 +1,12 @@
+diff --git a/chrome/browser/signin/account_consistency_mode_manager.cc b/chrome/browser/signin/account_consistency_mode_manager.cc
+index c41ff73f9e03ca5bb2d4b57c2e60fb28dc03ebad..e0be04dce54ffc95727f4cdb0d4786df8ad4a996 100644
+--- a/chrome/browser/signin/account_consistency_mode_manager.cc
++++ b/chrome/browser/signin/account_consistency_mode_manager.cc
+@@ -166,6 +166,7 @@ signin::AccountConsistencyMethod ComputeAccountConsistencyMethod(
+   CHECK(AccountConsistencyModeManager::ShouldBuildServiceForProfile(profile),
+         base::NotFatalUntil::M162);
+ 
++  BRAVE_COMPUTE_ACCOUNT_CONSISTENCY_METHOD
+ #if BUILDFLAG(IS_CHROMEOS)
+   if (!ash::IsAccountManagerAvailable(profile)) {
+     return AccountConsistencyMethod::kDisabled;

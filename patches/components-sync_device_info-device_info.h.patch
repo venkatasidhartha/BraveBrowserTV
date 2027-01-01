@@ -1,0 +1,46 @@
+diff --git a/components/sync_device_info/device_info.h b/components/sync_device_info/device_info.h
+index 818c822d728721746196637afad9a5c53c108f9e..72356c511428b625036e1d18e741de2dfb5d618c 100644
+--- a/components/sync_device_info/device_info.h
++++ b/components/sync_device_info/device_info.h
+@@ -254,7 +254,9 @@ class DeviceInfo {
+       base::flat_set<std::string> glic_experimental_triggering_capabilities,
+       std::optional<std::string> android_os_build_fingerprint_prefix,
+       std::optional<PersonalContextInfo> personal_context_info,
+-      std::optional<BrowserActuatorInfo> browser_actuator_info);
++      std::optional<BrowserActuatorInfo> browser_actuator_info,
++             SelfDeleteSupport self_delete_support =
++                 SelfDeleteSupport::kNotSupported);
+ 
+   DeviceInfo& operator=(const DeviceInfo&) = delete;
+ 
+@@ -403,6 +405,22 @@ class DeviceInfo {
+   void set_glic_experimental_triggering_capabilities(
+       const base::flat_set<std::string>& capabilities);
+ 
++  DeviceInfo(DeviceInfo&&);
++
++  SelfDeleteSupport self_delete_support() const {
++    return self_delete_support_;
++  }
++  void set_self_delete_support(SelfDeleteSupport self_delete_support) {
++    self_delete_support_ = self_delete_support;
++  }
++  // Gets the OS in string form.
++  std::string GetOSString() const;
++  // Gets the device type in string form.
++  std::string GetDeviceTypeString() const;
++  // Converts the DeviceInfo values to a JS friendly DictionaryValue,
++  // which extension APIs can expose to third party apps.
++  base::DictValue ToValue() const;
++
+  private:
+   // Used by DeepCopyForTesting().
+   DeviceInfo(const DeviceInfo& other);
+@@ -487,6 +505,7 @@ class DeviceInfo {
+   // |IsStoredLocalDeviceInfoStillAccurate| in device_info_sync_bridge.cc or
+   // else changes in that member might not trigger uploads of updated
+   // DeviceInfos.
++  SelfDeleteSupport self_delete_support_;
+ };
+ 
+ }  // namespace syncer

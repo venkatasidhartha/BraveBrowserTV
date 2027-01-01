@@ -1,0 +1,12 @@
+diff --git a/chrome/browser/download/internal/android/BUILD.gn b/chrome/browser/download/internal/android/BUILD.gn
+index 51401b398b001c41db58de08cadfdceb6c942f88..20c518bdebc61c8b6ba85bfde28db24caf5dadd9 100644
+--- a/chrome/browser/download/internal/android/BUILD.gn
++++ b/chrome/browser/download/internal/android/BUILD.gn
+@@ -216,6 +216,7 @@ android_resources("java_resources") {
+     "java/res/values/ids.xml",
+     "java/res/values/styles.xml",
+   ]
++  sources += brave_download_internal_java_resources
+ 
+   deps = [
+     "//chrome/browser/download/android:java_resources",

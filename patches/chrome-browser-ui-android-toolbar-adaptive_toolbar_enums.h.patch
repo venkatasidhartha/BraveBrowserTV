@@ -1,0 +1,27 @@
+diff --git a/chrome/browser/ui/android/toolbar/adaptive_toolbar_enums.h b/chrome/browser/ui/android/toolbar/adaptive_toolbar_enums.h
+index 3196b57e2c2dd0b0610b95b48b9b3a192e33a778..e7cb4ad833c375e8226ac807c7228c19923263ea 100644
+--- a/chrome/browser/ui/android/toolbar/adaptive_toolbar_enums.h
++++ b/chrome/browser/ui/android/toolbar/adaptive_toolbar_enums.h
+@@ -49,12 +49,19 @@ enum class AdaptiveToolbarButtonVariant {
+   kOpenInBrowser = 15,
+   // Tab grouping action.
+   kTabGrouping = 16,
++  kBookmarks = 17,
++  kHistory = 18,
++  kDownloads = 19,
++  kPlaylist = 20,
++  kLeo = 21,
++  kWallet = 22,
++  kNews = 23,
+   // Glic button.
+-  kGlic = 17,
++  kGlic = 24,
+   // TTC button.
+-  kTtc = 18,
++  kTtc = 25,
+   // Ask Google button.
+-  kAskGoogle = 19,
++  kAskGoogle = 26,
+ 
+   kMaxValue = kAskGoogle,
+ };

@@ -1,0 +1,210 @@
+/* Copyright (c) 2024 The Brave Authors. All rights reserved.
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this file,
+ * You can obtain one at https://mozilla.org/MPL/2.0/. */
+
+#include <string>
+
+#include "base/path_service.h"
+#include "base/strings/string_util.h"
+#include "base/test/run_until.h"
+#include "brave/browser/url_sanitizer/url_sanitizer_service_factory.h"
+#include "brave/components/constants/brave_paths.h"
+#include "brave/components/url_sanitizer/core/browser/url_sanitizer_service.h"
+#include "chrome/browser/profiles/profile.h"
+#include "chrome/test/base/in_process_browser_test.h"
+#include "chrome/test/base/ui_test_utils.h"
+#include "content/public/test/browser_test.h"
+#include "content/public/test/browser_test_utils.h"
+#include "content/public/test/content_mock_cert_verifier.h"
+#include "net/dns/mock_host_resolver.h"
+#include "net/test/embedded_test_server/embedded_test_server.h"
+#include "services/network/public/cpp/network_switches.h"
+#include "ui/base/clipboard/clipboard.h"
+#include "ui/base/clipboard/scoped_clipboard_writer.h"
+#include "ui/base/clipboard/test/clipboard_test_util.h"
+
+namespace {
+
+constexpr char kYoutubeRules[] = R"json(
+    [{
+        "include": [
+            "*://youtu.be/*",
+            "*://*.youtube.com/watch?*"
+        ],
+        "exclude": [ ],
+        "params": [
+            "app",
+            "embeds_euri",
+            "embeds_loader_url_for_pings",
+            "embeds_origin",
+            "feature",
+            "pp",
+            "si",
+            "source_ve_path"
+        ]
+    }]
+  )json";
+
+constexpr char kYoutubePermissions[] = R"json(
+    {
+      "js_api": [ "*://*.youtube.com/*" ]
+    }
+  )json";
+
+}  // namespace
+
+class URLSanitizerBrowserTest : public InProcessBrowserTest {
+ public:
+  URLSanitizerBrowserTest() = default;
+
+  void SetUpOnMainThread() override {
+    https_server_.ServeFilesFromDirectory(
+        base::PathService::CheckedGet(brave::DIR_TEST_DATA));
+    https_server_.StartAcceptingConnections();
+    host_resolver()->AddRule("*", "127.0.0.1");
+    mock_cert_verifier_.mock_cert_verifier()->set_default_result(net::OK);
+  }
+
+  void SetUp() override {
+    ASSERT_TRUE(https_server_.InitializeAndListen());
+    InProcessBrowserTest::SetUp();
+  }
+
+  void SetUpCommandLine(base::CommandLine* command_line) override {
+    InProcessBrowserTest::SetUpCommandLine(command_line);
+    mock_cert_verifier_.SetUpCommandLine(command_line);
+    command_line->AppendSwitchASCII(
+        network::switches::kHostResolverRules,
+        "MAP * " + https_server_.host_port_pair().ToString());
+  }
+
+  void SetUpInProcessBrowserTestFixture() override {
+    InProcessBrowserTest::SetUpInProcessBrowserTestFixture();
+    mock_cert_verifier_.SetUpInProcessBrowserTestFixture();
+  }
+
+  void TearDownInProcessBrowserTestFixture() override {
+    mock_cert_verifier_.TearDownInProcessBrowserTestFixture();
+    InProcessBrowserTest::TearDownInProcessBrowserTestFixture();
+  }
+
+  brave::URLSanitizerService* GetSanitizer() {
+    return brave::URLSanitizerServiceFactory::GetForBrowserContext(
+        browser()->GetProfile());
+  }
+
+  void SetSanitizerRules(const std::string& matchers,
+                         const std::string& permissions) {
+    base::RunLoop loop;
+
+    GetSanitizer()->SetInitializationCallbackForTesting(loop.QuitClosure());
+    brave::URLSanitizerComponentInstaller::RawConfig config;
+    config.matchers = matchers;
+    config.permissions = permissions;
+    auto* component_intaller =
+        static_cast<brave::URLSanitizerComponentInstaller::Observer*>(
+            GetSanitizer());
+    component_intaller->OnConfigReady(config);
+
+    loop.Run();
+  }
+
+  std::string ReadClipboardText() {
+    return ui::clipboard_test_util::ReadAsciiText(
+        ui::Clipboard::GetForCurrentThread(), ui::ClipboardBuffer::kCopyPaste,
+        nullptr);
+  }
+
+  void WaitClipboardEmpty() {
+    ASSERT_TRUE(
+        base::test::RunUntil([&]() { return ReadClipboardText() == "empty"; }));
+  }
+
+  std::string WaitClipboard() {
+    std::string text_from_clipboard;
+    EXPECT_TRUE(base::test::RunUntil([&]() {
+      text_from_clipboard = ReadClipboardText();
+      return text_from_clipboard != "empty";
+    }));
+    return text_from_clipboard;
+  }
+
+ protected:
+  content::ContentMockCertVerifier mock_cert_verifier_;
+  net::EmbeddedTestServer https_server_{net::EmbeddedTestServer::TYPE_HTTPS};
+  content::BrowserTestClipboardScope clipboard_scope_;
+};
+
+// These tests require document focus, and waiting for focus is flaky on mac.
+#if BUILDFLAG(IS_MAC)
+#define MAYBE_JSApi DISABLED_JSApi
+#else
+#define MAYBE_JSApi JSApi
+#endif
+IN_PROC_BROWSER_TEST_F(URLSanitizerBrowserTest, MAYBE_JSApi) {
+  SetSanitizerRules(kYoutubeRules, kYoutubePermissions);
+  const GURL url("https://www.YoUtUbE.com/url_sanitizer/js_api.html");
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url));
+
+  auto check = [this](const std::string& name, bool should_sanitize,
+                      const std::string& expected_text) {
+    {
+      ui::ScopedClipboardWriter clear_clipboard(
+          ui::ClipboardBuffer::kCopyPaste);
+      clear_clipboard.Reset();
+      clear_clipboard.WriteText(u"empty");
+    }
+    ASSERT_NO_FATAL_FAILURE(WaitClipboardEmpty());
+
+    auto* web_contents = browser()->tab_strip_model()->GetActiveWebContents();
+
+    static constexpr char kClickButton[] =
+        R"js(
+            (function() {
+              const button = document.getElementById('$1');
+              button.click();
+            })();
+        )js";
+    const auto script =
+        base::ReplaceStringPlaceholders(kClickButton, {name}, nullptr);
+    web_contents->Focus();
+    ASSERT_TRUE(content::ExecJs(web_contents, script));
+
+    const std::string text_from_clipboard = WaitClipboard();
+
+    EXPECT_EQ(expected_text, text_from_clipboard)
+        << name << " " << should_sanitize << " " << text_from_clipboard;
+  };
+
+  const std::string sanitized = "https://youtu.be/B";
+  const std::string unsanitized = "hTtPs://Youtu.Be/B?si=oLb865I64uJlLRJX";
+
+  check("test_1", true, sanitized);
+  check("test_2", true, sanitized);
+  check("test_3", true, sanitized);
+  check("test_4", true, sanitized);
+  check("test_5", true, sanitized);
+  // We cannot distinguish the context, so even if a password similar to the
+  // URL is copied, we will sanitize it.
+  check("test_sanitizable_password", true, sanitized);
+  // Not sanitazable password should be copied as is.
+  check("test_not_sanitizable_password_1", true, "Pa$$w0rd");
+  check("test_not_sanitizable_password_2", true, "A:^C,D");
+  check("test_not_sanitizable_password_3", true, "Ftp://Example.Com/?si=12345");
+
+  const GURL no_permission_url(
+      "https://no_permission.com/url_sanitizer/js_api.html");
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), no_permission_url));
+
+  check("test_1", false, unsanitized);
+  check("test_2", false, unsanitized);
+  check("test_3", false, unsanitized);
+  check("test_4", false, unsanitized);
+  check("test_5", false, unsanitized);
+  check("test_sanitizable_password", false, unsanitized);
+  check("test_not_sanitizable_password_1", false, "Pa$$w0rd");
+  check("test_not_sanitizable_password_2", false, "A:^C,D");
+  check("test_not_sanitizable_password_3", false,
+        "Ftp://Example.Com/?si=12345");
+}

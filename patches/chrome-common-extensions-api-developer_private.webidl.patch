@@ -1,0 +1,12 @@
+diff --git a/chrome/common/extensions/api/developer_private.webidl b/chrome/common/extensions/api/developer_private.webidl
+index aa1f3fc2502bde8cf9cc16b61805d950792e3248..00ac13c782365b96629735507102885591080ca1 100644
+--- a/chrome/common/extensions/api/developer_private.webidl
++++ b/chrome/common/extensions/api/developer_private.webidl
+@@ -230,6 +230,7 @@ dictionary ExtensionInfo {
+   required AccessModifier userScriptsAccess;
+   required boolean incognitoAccessPendingChange;
+   required boolean isolatedModeAccessControlledByPolicy;
++  required boolean isSplitMode;
+   required sequence<DOMString> installWarnings;
+   required boolean isCommandRegistrationHandledExternally;
+   DOMString launchUrl;

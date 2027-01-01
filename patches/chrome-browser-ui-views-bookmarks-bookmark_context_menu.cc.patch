@@ -1,0 +1,21 @@
+diff --git a/chrome/browser/ui/views/bookmarks/bookmark_context_menu.cc b/chrome/browser/ui/views/bookmarks/bookmark_context_menu.cc
+index dfcb10ce399440b53bccab9a16165ca8f8b99ae1..b8eb1e2a74187916d3102675906f00f70fb7ca6a 100644
+--- a/chrome/browser/ui/views/bookmarks/bookmark_context_menu.cc
++++ b/chrome/browser/ui/views/bookmarks/bookmark_context_menu.cc
+@@ -51,7 +51,7 @@ BookmarkContextMenu::BookmarkContextMenu(
+         selection,
+     bool close_on_remove,
+     bool can_paste)
+-    : controller_(new BookmarkContextMenuController(
++    : controller_(new BraveBookmarkContextMenuController(
+           parent_widget ? parent_widget->GetNativeWindow()
+                         : gfx::NativeWindow(),
+           this,
+@@ -72,6 +72,7 @@ BookmarkContextMenu::BookmarkContextMenu(
+   for (size_t i = 0; i < menu_model->GetItemCount(); ++i) {
+     views::MenuModelAdapter::AppendMenuItemFromModel(
+         menu_model, i, menu_, menu_model->GetCommandIdAt(i));
++MaybeAppendContainerSubmenu(i, menu_model, menu_);
+     if (menu_model->GetCommandIdAt(i) == IDC_BOOKMARK_BAR_SUBMENU) {
+       submodel = menu_model->GetSubmenuModelAt(i);
+     }

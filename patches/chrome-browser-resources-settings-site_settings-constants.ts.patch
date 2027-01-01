@@ -1,0 +1,12 @@
+diff --git a/chrome/browser/resources/settings/site_settings/constants.ts b/chrome/browser/resources/settings/site_settings/constants.ts
+index 15c13a9f8270d833b6849835415e9afe77bdf8ee..40ecabfc698344fd210f21838ccf8933bcbc668e 100644
+--- a/chrome/browser/resources/settings/site_settings/constants.ts
++++ b/chrome/browser/resources/settings/site_settings/constants.ts
+@@ -67,6 +67,7 @@ export enum ContentSettingsTypes {
+   PDF_DOCUMENTS = 'pdfDocuments',
+   SITE_DATA = 'site-data',
+   OFFER_WRITING_HELP = 'offer-writing-help',
++  AUTOPLAY = 'autoplay', ETHEREUM = 'ethereum', SOLANA = 'solana', CARDANO = 'cardano', BRAVE_SHIELDS = 'braveShields', GOOGLE_SIGN_IN = 'googleSignIn',  BRAVE_OPEN_AI_CHAT = 'braveOpenAIChat'
+ }
+ 
+ /**

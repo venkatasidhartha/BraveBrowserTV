@@ -1,0 +1,13 @@
+diff --git a/components/themes/ntp_background_service.h b/components/themes/ntp_background_service.h
+index d2d8dac4b417093ea4bc74bc8d074ba8bdd99d21..46dccbfd08cfbb41391c5cc1e2f01befa9a5d2d0 100644
+--- a/components/themes/ntp_background_service.h
++++ b/components/themes/ntp_background_service.h
+@@ -175,7 +175,7 @@ class NtpBackgroundService : public KeyedService {
+   using URLLoaderList = std::list<std::unique_ptr<network::SimpleURLLoader>>;
+ 
+   // Must be non-null and outlive this object.
+-  const raw_ref<ApplicationLocaleStorage> application_locale_storage_;
++  const raw_ref<ApplicationLocaleStorage, DanglingUntriaged> application_locale_storage_;
+ 
+   // Used to download the proto from the Backdrop service.
+   scoped_refptr<network::SharedURLLoaderFactory> url_loader_factory_;

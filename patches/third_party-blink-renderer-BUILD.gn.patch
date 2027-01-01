@@ -1,0 +1,12 @@
+diff --git a/third_party/blink/renderer/BUILD.gn b/third_party/blink/renderer/BUILD.gn
+index a08bd9cd7d7d79d3408d522f3403d7843457aebe..8f8db8664db2f94a48dca09d851758f759885f23 100644
+--- a/third_party/blink/renderer/BUILD.gn
++++ b/third_party/blink/renderer/BUILD.gn
+@@ -9,6 +9,7 @@ if (is_clang) {
+ }
+ 
+ visibility = [ "//third_party/blink/*" ]
++visibility += brave_blink_renderer_modules_visibility
+ 
+ # arguments --------------------------------------------------------------------
+ 

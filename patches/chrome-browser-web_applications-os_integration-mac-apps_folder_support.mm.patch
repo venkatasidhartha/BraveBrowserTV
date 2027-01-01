@@ -1,0 +1,12 @@
+diff --git a/chrome/browser/web_applications/os_integration/mac/apps_folder_support.mm b/chrome/browser/web_applications/os_integration/mac/apps_folder_support.mm
+index 3f165d664f374f3f4ee33e425a7bd1018b537ed9..d91bce70861094f695d2165a3066ae7fc01c1bbe 100644
+--- a/chrome/browser/web_applications/os_integration/mac/apps_folder_support.mm
++++ b/chrome/browser/web_applications/os_integration/mac/apps_folder_support.mm
+@@ -38,6 +38,7 @@ namespace {
+ std::atomic<bool> g_have_localized_app_dir_name{false};
+ 
+ base::FilePath GetLocalizableAppShortcutsSubdirName() {
++  return GetLocalizableBraveAppShortcutsSubdirName();
+   static const char kChromiumAppDirName[] = "Chromium Apps.localized";
+   static const char kChromeAppDirName[] = "Chrome Apps.localized";
+   static const char kChromeCanaryAppDirName[] = "Chrome Canary Apps.localized";

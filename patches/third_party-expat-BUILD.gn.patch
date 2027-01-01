@@ -1,0 +1,14 @@
+diff --git a/third_party/expat/BUILD.gn b/third_party/expat/BUILD.gn
+index b85e0b71515eb97f76fae0675612fe25b136abf6..62d6f60a85003619d95149f02870459f01fefed2 100644
+--- a/third_party/expat/BUILD.gn
++++ b/third_party/expat/BUILD.gn
+@@ -13,6 +13,9 @@ expat_visibility = [
+   "//third_party/libjingle_xmpp:*",
+   "//third_party/wayland:*",
+ ]
++if (is_ios) {
++  expat_visibility += ["//brave/ios/browser/svg:*" ]
++}
+ 
+ # On Linux, we implicitly already depend on expat via fontconfig;
+ # let's not pull it in twice.

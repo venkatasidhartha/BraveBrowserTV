@@ -1,0 +1,18 @@
+diff --git a/chrome/browser/ui/page_action/action_ids.h b/chrome/browser/ui/page_action/action_ids.h
+index d627846700444d042861fa9cd939f24734af1116..3cac7204b8398465a3b8bdc3b373c586beb8d02c 100644
+--- a/chrome/browser/ui/page_action/action_ids.h
++++ b/chrome/browser/ui/page_action/action_ids.h
+@@ -22,6 +22,13 @@ namespace page_actions {
+ // LINT.IfChange(kActionIds)
+ inline constexpr auto kActionIds = std::to_array<actions::ActionId>({
+     kActionAiMode,
++    kActionShowPartitionedStorage,
++    kActionShowPsstIcon,
++    kActionShowSpeedreader,
++    kActionShowWaybackMachine,
++    kActionShowPlaylistPageAction,
++    kActionShowOnionLocation,
++    kActionShowBraveNews,
+     kActionSidePanelShowLensOverlayResults,
+     kActionLensOverlayHomework,
+     kActionShowTranslate,

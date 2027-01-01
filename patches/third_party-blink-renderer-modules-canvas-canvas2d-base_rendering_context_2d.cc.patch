@@ -1,0 +1,17 @@
+diff --git a/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc b/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc
+index c4ad3b169af8f37ce08220d4427775ee75b0281b..a8b46430f6bd50e8094edfa2f5c3687d1ec3d59f 100644
+--- a/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc
++++ b/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc
+@@ -2476,6 +2476,12 @@ ShapedText* BaseRenderingContext2D::shapeText(const String& text) {
+       return MakeGarbageCollected<ShapedText>();
+     }
+ 
++    if (brave::IsStrictFingerprintingEnabled(
++            GetTopExecutionContext(),
++            ContentSettingsType::BRAVE_WEBCOMPAT_LANGUAGE)) {
++      return MakeGarbageCollected<ShapedText>();
++    }
++
+     canvas->GetDocument().UpdateStyleAndLayoutTreeForElement(
+         canvas, DocumentUpdateReason::kCanvas);
+   }

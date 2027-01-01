@@ -1,0 +1,13 @@
+diff --git a/components/tabs/public/tab_collection.h b/components/tabs/public/tab_collection.h
+index 96e44ea060e4db4943d4e3a4a29ba34cef11c8c3..e45b8e9870ab4727597ac75c330d4705bdbb06f9 100644
+--- a/components/tabs/public/tab_collection.h
++++ b/components/tabs/public/tab_collection.h
+@@ -264,7 +264,7 @@ class TabCollection : public SupportsHandles<TabCollectionHandleFactory> {
+   // This should be called either when this collection is added to another
+   // collection or it is removed from another collection. The child collection
+   // should not try to call this internally and set its parent.
+-  void OnReparented(TabCollection* new_parent);
++  virtual void OnReparented(TabCollection* new_parent);
+ 
+   const ChildrenVector& GetChildren() const { return impl_->GetChildren(); }
+   const ChildrenVector& GetChildren(

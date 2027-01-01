@@ -1,0 +1,13 @@
+diff --git a/components/cached_flags/android/java/src/org/chromium/components/cached_flags/CachedFlag.java b/components/cached_flags/android/java/src/org/chromium/components/cached_flags/CachedFlag.java
+index c940ee769ffb2c7de2ad166757e43663a71951c8..0146ec4c7849b058c8742515a26517ffb5cf3e01 100644
+--- a/components/cached_flags/android/java/src/org/chromium/components/cached_flags/CachedFlag.java
++++ b/components/cached_flags/android/java/src/org/chromium/components/cached_flags/CachedFlag.java
+@@ -52,7 +52,7 @@ import java.util.function.Supplier;
+  */
+ @NullMarked
+ public class CachedFlag extends Flag {
+-    private final boolean mDefaultValue;
++    protected boolean mDefaultValue;
+     private final boolean mDefaultValueInTests;
+     private @Nullable String mPreferenceKey;
+     private @Nullable Supplier<Boolean> mValueSupplier;

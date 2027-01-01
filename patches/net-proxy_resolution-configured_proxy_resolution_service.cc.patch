@@ -1,0 +1,21 @@
+diff --git a/net/proxy_resolution/configured_proxy_resolution_service.cc b/net/proxy_resolution/configured_proxy_resolution_service.cc
+index d1f353024cd6fccb3be9f017630b8ac97869e09d..79a0a02bfc96536d3c8419075b04bd2a3b4269f5 100644
+--- a/net/proxy_resolution/configured_proxy_resolution_service.cc
++++ b/net/proxy_resolution/configured_proxy_resolution_service.cc
+@@ -1174,6 +1174,7 @@ int ConfiguredProxyResolutionService::TryResolveSynchronously(
+ }
+ 
+ ConfiguredProxyResolutionService::~ConfiguredProxyResolutionService() {
++  ProxyConfigServiceTor::ClearProxyAuthorization(this);
+   DCHECK_CALLED_ON_VALID_THREAD(thread_checker_);
+   in_destruction_ = true;
+   MaybeEndDynamicRoutingPause();
+@@ -1364,6 +1365,8 @@ int ConfiguredProxyResolutionService::ProcessResolutionResult(
+     ProxyInfo* result,
+     int result_code,
+     const NetLogWithSource& net_log) {
++  MaybeSetTorCircuitIsolation(result_code, config_, url,
++                              network_anonymization_key, result, this);
+   DCHECK_CALLED_ON_VALID_THREAD(thread_checker_);
+   const bool using_system_proxy_resolver =
+       config_ && ShouldUseSystemProxyResolver(config_->value());

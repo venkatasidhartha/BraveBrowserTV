@@ -1,0 +1,12 @@
+diff --git a/chrome/browser/notifications/notification_display_service_impl.cc b/chrome/browser/notifications/notification_display_service_impl.cc
+index b22f4c110ca7f233405fcc8a7890dbf8ca3d7ce4..7abac2dea92d439ce83590628fcded2d26c3c180 100644
+--- a/chrome/browser/notifications/notification_display_service_impl.cc
++++ b/chrome/browser/notifications/notification_display_service_impl.cc
+@@ -71,6 +71,7 @@ NotificationDisplayServiceImpl::NotificationDisplayServiceImpl(Profile* profile)
+     : profile_(profile) {
+   // TODO(peter): Move these to the NotificationDisplayServiceFactory.
+   if (profile_) {
++    AddBraveNotificationHandlers(*this, *profile_);
+     AddNotificationHandler(
+         NotificationHandler::Type::WEB_NON_PERSISTENT,
+         std::make_unique<NonPersistentNotificationHandler>());

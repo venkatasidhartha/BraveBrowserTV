@@ -1,0 +1,73 @@
+diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarPhone.java b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarPhone.java
+index 0ff82a394de7859b348e7d3ecc46bd0c20f26b58..7b0e5fee1f3ed9e4ad118b4725d2d8ac421b2358 100644
+--- a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarPhone.java
++++ b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarPhone.java
+@@ -284,8 +284,8 @@ public class ToolbarPhone extends ToolbarLayout
+     private @Nullable PhoneCaptureStateToken mPhoneCaptureStateToken;
+     private @Nullable ButtonData mButtonData;
+ 
+-    private final @ColorInt int mToolbarBackgroundColorForNtp;
+-    private final @ColorInt int mLocationBarBackgroundColorForNtp;
++    @ColorInt int mToolbarBackgroundColorForNtp;
++    @ColorInt int mLocationBarBackgroundColorForNtp;
+     private boolean mUseAdjustedTintColorForNtp;
+     private boolean mIsToolbarExpandedOnNtp;
+ 
+@@ -360,7 +360,7 @@ public class ToolbarPhone extends ToolbarLayout
+         mToolbarSidePaddingForNtp =
+                 mIsAuroraEnabled
+                         ? mToolbarSidePadding
+-                        : getResources().getDimensionPixelSize(R.dimen.toolbar_edge_padding_ntp);
++                        : getResources().getDimensionPixelSize(R.dimen.brave_toolbar_edge_padding_ntp);
+         mIsToolbarUiRefactorEnabled = ToolbarVariationUtils.isToolbarUiRefactorEnabled(context);
+         mBackgroundHeightIncreaseWhenFocus =
+                 getResources()
+@@ -585,6 +585,7 @@ public class ToolbarPhone extends ToolbarLayout
+ 
+     /** Set the background color of the location bar to appropriately match the theme color. */
+     private void updateModernLocationBarColor(@ColorInt int color) {
++        BraveToolbarLayout.class.cast(this).updateModernLocationBarColorImpl(color);
+         if (mCurrentLocationBarColor == color) return;
+         mCurrentLocationBarColor = color;
+         mLocationBarBackground.setBackgroundColor(color);
+@@ -1289,6 +1290,7 @@ public class ToolbarPhone extends ToolbarLayout
+      * Tab Page.
+      */
+     private void updateLocationBarLayoutForExpansionAnimation() {
++        if (!BraveToolbarLayout.class.cast(this).isLocationBarValid(mLocationBar)) return;
+         TraceEvent.begin("ToolbarPhone.updateLocationBarLayoutForExpansionAnimation");
+         if (isInTabSwitcherMode()) return;
+ 
+@@ -1705,6 +1707,7 @@ public class ToolbarPhone extends ToolbarLayout
+             }
+         }
+ 
++        BraveToolbarLayout.class.cast(this).drawAnimationOverlay(mToolbarButtonsContainer, canvas);
+         // Draw the tab stack button and associated text if necessary.
+         ToggleTabStackButtonCoordinator tabSwitcherButtonCoordinator =
+                 getTabSwitcherButtonCoordinator();
+@@ -2097,7 +2100,7 @@ public class ToolbarPhone extends ToolbarLayout
+ 
+     @Override
+     public void onHomeButtonIsEnabledUpdate(boolean homeButtonEnabled) {
+-        mIsHomeButtonEnabled = homeButtonEnabled;
++        mIsHomeButtonEnabled = false;
+         updateButtonVisibility();
+     }
+ 
+@@ -2482,6 +2485,7 @@ public class ToolbarPhone extends ToolbarLayout
+     }
+ 
+     private void createAndRunFocusAnimatorLegacy(boolean hasFocus, boolean shouldShowKeyboard) {
++        if (!BraveToolbarLayout.class.cast(this).isLocationBarValid(mLocationBar)) return;
+         List<Animator> animators = new ArrayList<>();
+         if (hasFocus) {
+             populateUrlExpansionAnimatorSet(animators);
+@@ -3818,6 +3822,6 @@ public class ToolbarPhone extends ToolbarLayout
+     private boolean shouldShowOptionalButtonInToolbar() {
+         // The NTP uses the dedicated signin button, so the optional button is never shown in the
+         // toolbar on the NTP. In the new IA, the optional button lives in the location bar.
+-        return !mIsToolbarUiRefactorEnabled && !isNtpVisualState(mVisualState);
++        return !mIsToolbarUiRefactorEnabled;
+     }
+ }

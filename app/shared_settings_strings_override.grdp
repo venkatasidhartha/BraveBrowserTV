@@ -1,0 +1,32 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!-- Settings-specific strings shared by Browser and ChromeOS settings -->
+<grit-part>
+  <if expr="is_chromeos">
+    <then>
+      </then>
+    <else>
+      </else>
+  </if>
+
+  <message name="IDS_SETTINGS_ACCESSIBILITY_WEB_STORE" desc="Text for an external link explaining that additional accessibility features are found on the Web Store.">
+    Open Web Store
+  </message>
+  <if expr="is_chromeos">
+    <then>
+      </then>
+    <else>
+      </else>
+  </if>
+  <if expr="is_chromeos">
+    </if>
+
+ <if expr="is_chromeos">
+    <then>
+      </then>
+    <else>
+      </else>
+  </if>
+  <if expr="_google_chrome">
+    </if>
+
+</grit-part>

@@ -1,0 +1,24 @@
+diff --git a/chrome/browser/ui/BUILD.gn b/chrome/browser/ui/BUILD.gn
+index 3dacee3a721f7ea5be4066512a77c91a52cdec2b..0cef39a6fada001c3c0cddbb45c4f7516f72ced4 100644
+--- a/chrome/browser/ui/BUILD.gn
++++ b/chrome/browser/ui/BUILD.gn
+@@ -1045,6 +1045,7 @@ source_set("accelerator_table") {
+   sources = [ "accelerator_table.cc" ]
+   public_deps = [ "//ui/actions:actions_headers" ]
+   deps = [
++    "//brave/components/commander/common/buildflags",
+     "//build:branding_buildflags",
+     "//chrome/app:command_ids",
+     "//chrome/browser/ui/actions:command_id_to_action_id",
+@@ -1455,8 +1456,11 @@ source_set("layout_constants") {
+   deps = [
+     ":ui_features",
+     "//base",
++    "//brave/browser/ui:brave_tab_prefs",
++    "//brave/browser/ui:ui_features",
+     "//chrome/common:chrome_features",
+     "//components/omnibox/common",
++    "//components/prefs",
+     "//ui/base",
+     "//ui/base:features",
+   ]

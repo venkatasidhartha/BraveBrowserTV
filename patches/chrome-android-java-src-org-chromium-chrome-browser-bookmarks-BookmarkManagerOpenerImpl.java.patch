@@ -1,0 +1,13 @@
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/bookmarks/BookmarkManagerOpenerImpl.java b/chrome/android/java/src/org/chromium/chrome/browser/bookmarks/BookmarkManagerOpenerImpl.java
+index a9b8eeb9a5f68d99442730d73b415a2c95ca3acb..50e582a8ceeac270cd511427d103bf36433c27f0 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/bookmarks/BookmarkManagerOpenerImpl.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/bookmarks/BookmarkManagerOpenerImpl.java
+@@ -142,7 +142,7 @@ public class BookmarkManagerOpenerImpl implements BookmarkManagerOpener {
+         Intent intent =
+                 new Intent(
+                         activity == null ? ContextUtils.getApplicationContext() : activity,
+-                        BookmarkActivity.class);
++                        org.chromium.chrome.browser.app.bookmarks.BraveBookmarkActivity.class);
+         ProfileTokenUtils.addProfileToIntent(profile, intent);
+         intent.setData(Uri.parse(url));
+         // Lets BookmarkActivity reopen the manager as a child tab if the display becomes tablet

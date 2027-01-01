@@ -1,0 +1,12 @@
+diff --git a/components/content_settings/core/browser/content_settings_pref.cc b/components/content_settings/core/browser/content_settings_pref.cc
+index 0c2d89685d1d3d91933fb629ebb657d5d9c5ae47..666c7092c7cf1fec969351a1554b179bc8f5daa0 100644
+--- a/components/content_settings/core/browser/content_settings_pref.cc
++++ b/components/content_settings/core/browser/content_settings_pref.cc
+@@ -200,6 +200,7 @@ void ContentSettingsPref::SetWebsiteSetting(
+   DCHECK(thread_checker_.CalledOnValidThread());
+   DCHECK(prefs_);
+   DCHECK(primary_pattern != ContentSettingsPattern::Wildcard() ||
++         BRAVE_SET_WEBSITE_SETTING
+          secondary_pattern != ContentSettingsPattern::Wildcard());
+ 
+   // Update in memory value map.

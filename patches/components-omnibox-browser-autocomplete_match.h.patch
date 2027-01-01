@@ -1,0 +1,13 @@
+diff --git a/components/omnibox/browser/autocomplete_match.h b/components/omnibox/browser/autocomplete_match.h
+index e8de947977f5900c19b8cd3d79daafb867ccbc58..f67a2f1c1d8f07c40b26e63c40557166a62c6e13 100644
+--- a/components/omnibox/browser/autocomplete_match.h
++++ b/components/omnibox/browser/autocomplete_match.h
+@@ -849,7 +849,7 @@ struct AutocompleteMatch {
+   // The provider of this match, used to remember which provider the user had
+   // selected when the input changes. This may be NULL, in which case there is
+   // no provider (or memory of the user's selection).
+-  raw_ptr<AutocompleteProvider> provider = nullptr;
++  raw_ptr<AutocompleteProvider, DanglingUntriaged> provider = nullptr;
+ 
+   // The relevance of this match. See table in autocomplete_provider.h for
+   // scores returned by various providers. This is used to rank matches among

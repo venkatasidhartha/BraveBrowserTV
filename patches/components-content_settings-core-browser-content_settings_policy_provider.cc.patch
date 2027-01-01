@@ -1,0 +1,61 @@
+diff --git a/components/content_settings/core/browser/content_settings_policy_provider.cc b/components/content_settings/core/browser/content_settings_policy_provider.cc
+index 4d0d55e97186dca94969dbcbbc713eedc62cac89..27f501d40d629875b00873bd1c97fd8104b63d52 100644
+--- a/components/content_settings/core/browser/content_settings_policy_provider.cc
++++ b/components/content_settings/core/browser/content_settings_policy_provider.cc
+@@ -19,6 +19,7 @@
+ #include "base/metrics/histogram_functions.h"
+ #include "base/trace_event/trace_event.h"
+ #include "base/values.h"
++#include "brave/components/constants/pref_names.h"
+ #include "components/content_settings/core/browser/content_settings_info.h"
+ #include "components/content_settings/core/browser/content_settings_origin_value_map.h"
+ #include "components/content_settings/core/browser/content_settings_registry.h"
+@@ -52,6 +53,10 @@ struct PrefsForManagedContentSettingsMapEntry {
+ // verifies this invariant or documents any necessary deviation.
+ constexpr PrefsForManagedContentSettingsMapEntry
+     kPrefsForManagedContentSettingsMap[] = {
++        {kManagedBraveShieldsDisabledForUrls,
++         ContentSettingsType::BRAVE_SHIELDS, CONTENT_SETTING_BLOCK},
++        {kManagedBraveShieldsEnabledForUrls,
++         ContentSettingsType::BRAVE_SHIELDS, CONTENT_SETTING_ALLOW},
+         {prefs::kManagedAutomaticDownloadsAllowedForUrls,
+          ContentSettingsType::AUTOMATIC_DOWNLOADS, CONTENT_SETTING_ALLOW},
+         {prefs::kManagedAutomaticDownloadsBlockedForUrls,
+@@ -196,6 +201,8 @@ constexpr PrefsForManagedContentSettingsMapEntry
+ };
+ 
+ constexpr const char* kManagedPrefs[] = {
++    kManagedBraveShieldsDisabledForUrls,
++    kManagedBraveShieldsEnabledForUrls,
+     prefs::kManagedAutomaticDownloadsAllowedForUrls,
+     prefs::kManagedAutomaticDownloadsBlockedForUrls,
+     prefs::kManagedAutomaticFullscreenAllowedForUrls,
+@@ -273,6 +280,11 @@ constexpr const char* kManagedPrefs[] = {
+ // the preference default content settings. If a default content settings type
+ // is managed any user defined exceptions (patterns) for this type are ignored.
+ constexpr const char* kManagedDefaultPrefs[] = {
++    kManagedDefaultBraveFingerprintingV2,
++    prefs::kManagedDefaultBraveHttpsUpgrade,
++    prefs::kManagedDefaultBraveReferrersSetting,
++    prefs::kManagedDefaultBraveRemember1PStorageSetting,
++    prefs::kManagedDefaultBraveAdblockSetting,
+     prefs::kManagedDefaultAdsSetting,
+     prefs::kManagedDefaultAutomaticDownloadsSetting,
+     prefs::kManagedDefaultClipboardSetting,
+@@ -412,6 +424,16 @@ struct PolicyProvider::PrefsForManagedDefaultMapEntry {
+ // static
+ const PolicyProvider::PrefsForManagedDefaultMapEntry
+     PolicyProvider::kPrefsForManagedDefault[] = {
++        {ContentSettingsType::BRAVE_FINGERPRINTING_V2,
++         kManagedDefaultBraveFingerprintingV2},
++        {ContentSettingsType::BRAVE_HTTPS_UPGRADE,
++         prefs::kManagedDefaultBraveHttpsUpgrade},
++        {ContentSettingsType::BRAVE_REFERRERS,
++         prefs::kManagedDefaultBraveReferrersSetting},
++        {ContentSettingsType::BRAVE_REMEMBER_1P_STORAGE,
++         prefs::kManagedDefaultBraveRemember1PStorageSetting},
++        {ContentSettingsType::BRAVE_ADS,
++         prefs::kManagedDefaultBraveAdblockSetting},
+         {ContentSettingsType::ADS, prefs::kManagedDefaultAdsSetting},
+         {ContentSettingsType::AUTOMATIC_DOWNLOADS,
+          prefs::kManagedDefaultAutomaticDownloadsSetting},

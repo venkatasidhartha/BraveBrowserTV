@@ -1,0 +1,38 @@
+# Copyright (c) 2022 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import("//brave/components/brave_vpn/common/buildflags/buildflags.gni")
+import("//mojo/public/tools/bindings/mojom.gni")
+
+mojom("mojom") {
+  generate_java = true
+  sources = [ "brave_vpn.mojom" ]
+
+  deps = [
+    "//mojo/public/mojom/base",
+    "//url/mojom:url_mojom_gurl",
+  ]
+
+  webui_module_path = "/brave/components/brave_vpn/common/mojom"
+
+  # The New Tab Page still uses the legacy bindings.
+  generate_legacy_js = true
+}
+
+mojom("handshake") {
+  sources = [ "handshake.mojom" ]
+}
+
+mojom("agent") {
+  sources = [ "browser_agent.mojom" ]
+
+  deps = [ ":handshake" ]
+}
+
+mojom("helper") {
+  sources = [ "agent_helper.mojom" ]
+
+  deps = [ ":handshake" ]
+}

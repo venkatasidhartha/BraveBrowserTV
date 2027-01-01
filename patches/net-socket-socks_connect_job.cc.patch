@@ -1,0 +1,19 @@
+diff --git a/net/socket/socks_connect_job.cc b/net/socket/socks_connect_job.cc
+index 53b088a70781fc9bed73f0b00aa5986578bc2c40..04d0fec98dc750f96a9ddae7494ec2b7b7f62204 100644
+--- a/net/socket/socks_connect_job.cc
++++ b/net/socket/socks_connect_job.cc
+@@ -186,9 +186,11 @@ int SOCKSConnectJob::DoSOCKSConnect() {
+ 
+   // Add a SOCKS connection on top of the tcp socket.
+   if (socks_params_->is_socks_v5()) {
+-    socket_ = std::make_unique<SOCKS5ClientSocket>(
+-        transport_connect_job_->PassSocket(), socks_params_->destination(),
+-        socks_params_->traffic_annotation());
++    socket_ = std::make_unique<SOCKS5ClientSocketAuth>(
++        transport_connect_job_->PassSocket(),
++        socks_params_->destination(),
++        socks_params_->traffic_annotation(),
++        socks_params_->transport_params()->destination());
+   } else {
+     auto socks_socket = std::make_unique<SOCKSClientSocket>(
+         transport_connect_job_->PassSocket(), socks_params_->destination(),

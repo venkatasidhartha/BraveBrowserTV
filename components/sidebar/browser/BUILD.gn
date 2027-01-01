@@ -1,0 +1,54 @@
+# Copyright (c) 2021 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import("//build/config/ui.gni")
+
+assert(toolkit_views)
+
+# Pure sidebar item bookkeeping: which items a profile has, in what order, and
+# how that persists. It deliberately knows nothing about the features it shows -
+# the catalog of built-in items is injected as a BuiltInItemProvider, whose
+# implementation lives in //brave/browser/ui/sidebar. Keep this dependency list
+# small; a feature dependency here is a sign something belongs in the provider.
+static_library("browser") {
+  sources = [
+    "built_in_item_provider.h",
+    "constants.h",
+    "pref_names.h",
+    "sidebar_item.cc",
+    "sidebar_item.h",
+    "sidebar_p3a.cc",
+    "sidebar_p3a.h",
+    "sidebar_service.cc",
+    "sidebar_service.h",
+  ]
+
+  deps = [
+    "//base",
+    "//brave/components/sidebar/common",
+    "//components/keyed_service/core",
+    "//components/prefs",
+    "//url",
+  ]
+}
+
+source_set("unit_tests") {
+  testonly = true
+  sources = [ "sidebar_service_unittest.cc" ]
+
+  deps = [
+    "//base",
+    "//base/test:test_support",
+    "//brave/components/sidebar/browser",
+    "//brave/components/sidebar/common",
+    "//components/prefs",
+    "//components/prefs:test_support",
+    "//components/sync_preferences:test_support",
+    "//content/public/browser",
+    "//content/test:test_support",
+    "//testing/gmock",
+    "//testing/gtest",
+  ]
+}

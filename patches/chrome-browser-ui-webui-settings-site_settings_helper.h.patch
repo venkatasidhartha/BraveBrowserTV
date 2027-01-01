@@ -1,0 +1,12 @@
+diff --git a/chrome/browser/ui/webui/settings/site_settings_helper.h b/chrome/browser/ui/webui/settings/site_settings_helper.h
+index 937af876eaed9869b882c420298ce597ee978b87..fcdbec8925393e0ba63c824b2179dfc37086da2a 100644
+--- a/chrome/browser/ui/webui/settings/site_settings_helper.h
++++ b/chrome/browser/ui/webui/settings/site_settings_helper.h
+@@ -66,6 +66,7 @@ enum class SiteSettingSource {
+   kHostedApp,
+   kPreference,
+   kDefault,
++  kRemoteList,
+   kNumSources,
+ };
+ 

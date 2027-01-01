@@ -1,0 +1,28 @@
+# Copyright (c) 2023 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+assert(!is_android)
+
+source_set("brave_wallet") {
+  sources = [ "wallet_bubble_manager_delegate.h" ]
+}
+
+source_set("occlusion_detector") {
+  sources = [
+    "wallet_panel_occlusion_detector.cc",
+    "wallet_panel_occlusion_detector.h",
+  ]
+
+  public_deps = [
+    "//base",
+    "//chrome/browser/ui/browser_window",
+    "//ui/views",
+  ]
+  deps = [
+    "//build:buildflag_header_h",
+    "//chrome/browser/ui/views/frame:browser_view_header",
+    "//ui/gfx",
+  ]
+}

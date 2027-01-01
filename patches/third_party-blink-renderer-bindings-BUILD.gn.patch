@@ -1,0 +1,42 @@
+diff --git a/third_party/blink/renderer/bindings/BUILD.gn b/third_party/blink/renderer/bindings/BUILD.gn
+index 2d6430db9d6a7c0571bb633d9c6503382724693b..f175a23051febe72acda66fa17ce3d1daae51a39 100644
+--- a/third_party/blink/renderer/bindings/BUILD.gn
++++ b/third_party/blink/renderer/bindings/BUILD.gn
+@@ -2,6 +2,7 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//brave/third_party/blink/renderer/bindings/sources.gni")
+ import("//build/buildflag_header.gni")
+ import("//build/config/python.gni")
+ import("//third_party/blink/renderer/bindings/bindings.gni")
+@@ -118,11 +119,13 @@ python_action("web_idl_database") {
+     ":web_idl_in_modules",
+     ":web_idl_in_modules_for_testing",
+   ]
++  deps += brave_third_party_blink_renderer_bindings_web_idl_database_deps
+   if (use_blink_extensions_webview) {
+     input_data_files += get_target_outputs(":web_idl_in_extensions_webview")
+     deps += [ ":web_idl_in_extensions_webview" ]
+   }
+   inputs = input_data_files + [ runtime_enabled_features_file ]
++  inputs += brave_third_party_blink_renderer_bindings_web_idl_database_inputs
+   outputs = [ web_idl_database_filepath ]
+ 
+   args = [
+@@ -154,6 +157,7 @@ template("generate_bindings") {
+       web_idl_database,
+       "union_name_map.conf",
+     ]
++    inputs += brave_third_party_blink_renderer_bindings_generate_bindings_inputs
+     outputs = invoker.outputs
+ 
+     args = [
+@@ -182,6 +186,7 @@ template("generate_bindings") {
+     args += invoker.targets
+ 
+     deps = [ ":web_idl_database" ]
++    deps += brave_third_party_blink_renderer_bindings_generate_bindings_deps
+   }
+ }
+ 

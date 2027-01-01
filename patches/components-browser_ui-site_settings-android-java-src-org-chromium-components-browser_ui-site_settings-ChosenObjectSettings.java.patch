@@ -1,0 +1,13 @@
+diff --git a/components/browser_ui/site_settings/android/java/src/org/chromium/components/browser_ui/site_settings/ChosenObjectSettings.java b/components/browser_ui/site_settings/android/java/src/org/chromium/components/browser_ui/site_settings/ChosenObjectSettings.java
+index 568fd9d52d36c41c4ad6844bef4d198de528e2d1..1adfa857b2b2361e5ec69070599fd77ca70b4243 100644
+--- a/components/browser_ui/site_settings/android/java/src/org/chromium/components/browser_ui/site_settings/ChosenObjectSettings.java
++++ b/components/browser_ui/site_settings/android/java/src/org/chromium/components/browser_ui/site_settings/ChosenObjectSettings.java
+@@ -176,7 +176,7 @@ public class ChosenObjectSettings extends BaseSiteSettingsFragment
+             getSiteSettingsDelegate().launchSettingsHelpAndFeedbackActivity(getActivity());
+             return true;
+         }
+-        return false;
++        return super.onOptionsItemSelected(item);
+     }
+ 
+     @Override

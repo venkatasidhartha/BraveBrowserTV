@@ -1,0 +1,72 @@
+diff --git a/chrome/browser/extensions/BUILD.gn b/chrome/browser/extensions/BUILD.gn
+index ca433ca41978fb250d2e104e214fe5fdab40fcf7..938698646539aa7cc7d30b75a8187d05afc187b8 100644
+--- a/chrome/browser/extensions/BUILD.gn
++++ b/chrome/browser/extensions/BUILD.gn
+@@ -2,6 +2,7 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//brave/browser/extensions/resources.gni")
+ import("//build/config/chromebox_for_meetings/buildflags.gni")
+ import("//build/config/features.gni")
+ import("//build/config/ozone.gni")
+@@ -658,6 +659,7 @@ source_set("extensions") {
+     "//ui/native_window_tracker",
+     "//ui/shell_dialogs",
+   ]
++  deps += brave_extensions_resources
+   public_deps = [
+     "//chrome/browser/extensions/api/messaging",
+     "//chrome/browser/media/webrtc",
+@@ -715,7 +717,7 @@ source_set("extensions") {
+       "//ui/android",
+     ]
+ 
+-    if (enable_desktop_android_extensions) {
++    if (enable_extensions_core) {
+       sources += [
+         # These files are temporary workarounds to allow for a lightweight
+         # extensions runtime in desktop-android builds. They should be removed
+@@ -2070,6 +2072,7 @@ source_set("unit_tests") {
+     "//base",
+     "//base/test:test_config",
+     "//base/test:test_support",
++    "//brave/browser/extensions",
+     "//chrome/browser:global_features",
+     "//chrome/browser/background",
+     "//chrome/browser/bookmarks",
+@@ -2157,6 +2160,9 @@ source_set("unit_tests") {
+     "//ui/menus",
+     "//ui/webui:buildflags",
+   ]
++  if (!enable_webui_ntp) {
++    deps += [ "//components/search" ]
++  }
+ 
+   if (enable_webui_ntp) {
+     deps += [ "//components/search" ]
+@@ -2253,7 +2259,7 @@ source_set("unit_tests") {
+       ]
+     }
+ 
+-    if (enable_service_discovery) {
++    if (enable_service_discovery && (!is_android || is_desktop_android)) {
+       sources += [ "api/mdns/mdns_api_unittest.cc" ]
+       deps += [ "//chrome/browser/extensions/api/mdns" ]
+     }
+@@ -2369,6 +2375,7 @@ source_set("unit_tests") {
+ }
+ 
+ # By default these tests run on Win, Mac, Linux, Chrome OS and desktop Android.
++if (!is_android || is_desktop_android) {
+ source_set("browser_tests") {
+   testonly = true
+ 
+@@ -3343,6 +3350,7 @@ source_set("browser_tests") {
+   deps +=
+       [ "//chrome/browser/extensions/api/image_writer_private:browser_tests" ]
+ }
++}
+ 
+ source_set("interactive_ui_tests") {
+   testonly = true

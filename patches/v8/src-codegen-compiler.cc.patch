@@ -1,0 +1,12 @@
+diff --git a/src/codegen/compiler.cc b/src/codegen/compiler.cc
+index fb9cd88120571cd8f3de76f66023a1951ff7850e..19ea4aefaf8245ba920abf522899ab02c6f595af 100644
+--- a/src/codegen/compiler.cc
++++ b/src/codegen/compiler.cc
+@@ -3760,6 +3760,7 @@ MaybeDirectHandle<JSFunction> Compiler::GetFunctionFromEval(
+     }
+   }
+   CHECK(is_compiled_scope.is_compiled());
++  BRAVE_COMPILER_GET_FUNCTION_FROM_EVAL
+ 
+   return result;
+ }

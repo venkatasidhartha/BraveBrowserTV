@@ -1,0 +1,12 @@
+diff --git a/extensions/renderer/native_extension_bindings_system.h b/extensions/renderer/native_extension_bindings_system.h
+index 1e20047cf95ce98a18b37f359939a294599a69d5..9ce5608af21ce87927e72279783da2511a04d088 100644
+--- a/extensions/renderer/native_extension_bindings_system.h
++++ b/extensions/renderer/native_extension_bindings_system.h
+@@ -54,6 +54,7 @@ class NativeExtensionBindingsSystem {
+   NativeExtensionBindingsSystem& operator=(
+       const NativeExtensionBindingsSystem&) = delete;
+ 
++  virtual
+   ~NativeExtensionBindingsSystem();
+ 
+   // Called when a new ScriptContext is created.

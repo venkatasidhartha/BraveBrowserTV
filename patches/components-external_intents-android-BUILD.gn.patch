@@ -1,0 +1,12 @@
+diff --git a/components/external_intents/android/BUILD.gn b/components/external_intents/android/BUILD.gn
+index 3f75ccbfa25f5f1f90506aa9753e21521bd2e00f..dc4a6cb759132a81d42cd49f75bc6387dbed0425 100644
+--- a/components/external_intents/android/BUILD.gn
++++ b/components/external_intents/android/BUILD.gn
+@@ -64,6 +64,7 @@ static_library("android") {
+   deps = [
+     ":jni_headers",
+     "//base",
++    "//brave/components/external_intents/android",
+     "//components/navigation_interception",
+     "//content/public/browser",
+   ]
