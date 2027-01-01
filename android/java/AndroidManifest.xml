@@ -204,6 +204,20 @@
     android:theme="@style/Theme.Chromium.SearchActivity"
     android:exported="true"/>
 
+<!-- Android TV home screen entry. Phones ignore LEANBACK_LAUNCHER. Only the
+     Chrome manifest defines `channel` and ChromeTabbedActivity. -->
+{% if channel is defined %}
+<activity-alias android:name="org.chromium.chrome.browser.TvLauncherAlias"
+    android:targetActivity="org.chromium.chrome.browser.ChromeTabbedActivity"
+    android:banner="@drawable/brave_tv_banner"
+    android:exported="true">
+    <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+    </intent-filter>
+</activity-alias>
+{% endif %}
+
 <!-- Launcher entries with alternative app icons. BraveAppIconManager enables
      one in place of the upstream .Main alias. Each mirrors .Main except for its
      legacy VR intent filter. Keep in sync with BraveAppIconManager.AppIcon.

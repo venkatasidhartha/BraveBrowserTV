@@ -20,6 +20,7 @@ import android.graphics.drawable.AnimatedVectorDrawable;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.text.SpannableString;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewTreeObserver;
 import android.view.animation.OvershootInterpolator;
@@ -42,6 +43,7 @@ import org.chromium.base.ActivityState;
 import org.chromium.base.ApplicationStatus;
 import org.chromium.base.ApplicationStatus.ActivityStateListener;
 import org.chromium.base.BravePreferenceKeys;
+import org.chromium.base.DeviceInfo;
 import org.chromium.base.Log;
 import org.chromium.brave.browser.customize_menu.CustomizeBraveMenu;
 import org.chromium.build.annotations.NullMarked;
@@ -59,6 +61,7 @@ import org.chromium.chrome.browser.onboarding.OnboardingPrefManager;
 import org.chromium.chrome.browser.preferences.BravePref;
 import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
 import org.chromium.chrome.browser.privacy.settings.PrivacyPreferencesManagerImpl;
+import org.chromium.chrome.browser.tv.TvCursorController;
 import org.chromium.chrome.browser.util.PackageUtils;
 import org.chromium.components.user_prefs.UserPrefs;
 import org.chromium.components.web_discovery.WebDiscoveryPrefs;
@@ -115,6 +118,7 @@ public class WelcomeOnboardingActivity extends FirstRunActivityBase
     @Nullable private OnboardingStepAdapter mStepAdapter;
 
     private PageBounceAnimator mPageBounceAnimator;
+    @Nullable private TvCursorController mTvCursorController;
 
     // Blocks a second launch from a quick double tap on Customize.
     private boolean mAppearanceCustomizerOpen;
@@ -655,6 +659,15 @@ public class WelcomeOnboardingActivity extends FirstRunActivityBase
     @Override
     public void onWebDiscoverPreferenceEnabled() {
         enableWebDiscoverPreference();
+    }
+
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        if (mTvCursorController == null && DeviceInfo.isTV()) {
+            mTvCursorController = new TvCursorController(getWindow());
+        }
+        if (mTvCursorController != null && mTvCursorController.onKeyEvent(event)) return true;
+        return super.dispatchKeyEvent(event);
     }
 
     @Override

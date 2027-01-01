@@ -400,6 +400,7 @@ if (is_android) {
     deps = [
       "//brave:brave_file_assets",
       "//brave:packed_resources_extra",
+      "//brave/components/brave_shields/bundled_lists:bundled_lists_assets",
     ]
     disable_compression = true
   }

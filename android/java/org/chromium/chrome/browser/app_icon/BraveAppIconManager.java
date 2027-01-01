@@ -134,11 +134,15 @@ public class BraveAppIconManager {
         }
     }
 
+    /** The Android TV home screen entry. Always enabled, so it is not an {@link AppIcon}. */
+    private static final String TV_LAUNCHER_ALIAS = ALIAS_PREFIX + "TvLauncherAlias";
+
     /** Launcher aliases Brave adds that open ChromeTabbedActivity. */
     private static final Set<String> LAUNCHER_ALIASES = createLauncherAliases();
 
     private static Set<String> createLauncherAliases() {
         Set<String> aliases = new HashSet<>();
+        aliases.add(TV_LAUNCHER_ALIAS);
         for (AppIcon icon : AppIcon.values()) {
             if (icon != AppIcon.DEFAULT) aliases.add(icon.mAlias);
         }

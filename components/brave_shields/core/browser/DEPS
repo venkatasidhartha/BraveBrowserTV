@@ -11,6 +11,7 @@ include_rules = [
   "+components/sync_preferences",
   "+crypto",
   "+services/network/public/cpp/features.h",
+  "+third_party/zlib/google",
 ]
 
 specific_include_rules = {

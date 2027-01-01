@@ -121,6 +121,8 @@ public class BraveAppIconManagerTest {
             if (icon == AppIcon.DEFAULT) continue;
             assertTrue(icon.name(), names.contains(icon.getAlias()));
         }
-        assertEquals(AppIcon.values().length, names.size());
+        // The Android TV entry is a launcher alias but not an icon choice.
+        assertTrue(names.contains("org.chromium.chrome.browser.TvLauncherAlias"));
+        assertEquals(AppIcon.values().length + 1, names.size());
     }
 }

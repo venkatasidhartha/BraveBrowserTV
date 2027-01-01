@@ -39,7 +39,8 @@ public class BraveLauncherAliasTest {
                     "org.chromium.chrome.browser.OriginDarkLauncherAlias",
                     "org.chromium.chrome.browser.SupernovaLauncherAlias",
                     "org.chromium.chrome.browser.TerminalLauncherAlias",
-                    "org.chromium.chrome.browser.WindowsLauncherAlias");
+                    "org.chromium.chrome.browser.WindowsLauncherAlias",
+                    "org.chromium.chrome.browser.TvLauncherAlias");
 
     @Test
     public void aliasesAreTabbedModeComponents() {

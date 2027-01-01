@@ -55,6 +55,7 @@ brave_chrome_java_deps = [
   "//brave/browser/signin/services/android:java",
   "//brave/browser/skus/android:java",
   "//brave/browser/tab_group_sync:java",
+  "//brave/browser/tv/android:java",
   "//brave/browser/ui/android/bottombar:java",
   "//brave/browser/ui/android/extensions:java",
   "//brave/browser/ui/android/favicon:java",

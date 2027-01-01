@@ -25,6 +25,7 @@ import android.text.Editable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -71,6 +72,7 @@ import org.chromium.base.BraveReflectionUtil;
 import org.chromium.base.CollectionUtil;
 import org.chromium.base.CommandLine;
 import org.chromium.base.ContextUtils;
+import org.chromium.base.DeviceInfo;
 import org.chromium.base.IntentUtils;
 import org.chromium.base.Log;
 import org.chromium.base.ThreadUtils;
@@ -212,6 +214,8 @@ import org.chromium.chrome.browser.theme.BraveAccentColorBridge;
 import org.chromium.chrome.browser.toolbar.BraveToolbarManager;
 import org.chromium.chrome.browser.toolbar.bottom.BottomToolbarConfiguration;
 import org.chromium.chrome.browser.toolbar.top.BraveToolbarLayoutImpl;
+import org.chromium.chrome.browser.tv.TvCursorController;
+import org.chromium.chrome.browser.tv.TvDialogFocus;
 import org.chromium.chrome.browser.ui.RootUiCoordinator;
 import org.chromium.chrome.browser.ui.appmenu.AppMenuPropertiesDelegate;
 import org.chromium.chrome.browser.ui.browser_window.ChromeAndroidTask;
@@ -361,6 +365,7 @@ public abstract class BraveActivity extends ChromeActivity
     private boolean mSafeBrowsingFlagEnabled;
     private NewTabPageManager mNewTabPageManager;
     private UsageMonitor mUsageMonitor;
+    private @Nullable TvCursorController mTvCursorController;
     private NotificationPermissionController mNotificationPermissionController;
     private MiscAndroidMetricsConnectionErrorHandler mMiscAndroidMetricsConnectionErrorHandler;
     private AppUpdateManager mAppUpdateManager;
@@ -1198,6 +1203,15 @@ public abstract class BraveActivity extends ChromeActivity
     }
 
     @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        if (mTvCursorController == null && DeviceInfo.isTV()) {
+            mTvCursorController = new TvCursorController(getWindow());
+        }
+        if (mTvCursorController != null && mTvCursorController.onKeyEvent(event)) return true;
+        return super.dispatchKeyEvent(event);
+    }
+
+    @Override
     public void performPostInflationStartup() {
         super.performPostInflationStartup();
 
@@ -1303,6 +1317,8 @@ public abstract class BraveActivity extends ChromeActivity
         BraveAccentColorBridge.update(this);
 
         super.finishNativeInitialization();
+
+        if (DeviceInfo.isTV()) getModalDialogManager().addObserver(new TvDialogFocus());
 
         boolean isFirstInstall = PackageUtils.isFirstInstall(this);
 

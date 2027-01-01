@@ -94,6 +94,14 @@ static_library("browser") {
     "//base",
     "//brave/components/brave_shields/core/common/adblock",
   ]
+
+  if (is_android) {
+    sources += [
+      "ad_block_bundled_files_android.cc",
+      "ad_block_bundled_files_android.h",
+    ]
+    deps += [ "//third_party/zlib/google:compression_utils" ]
+  }
 }
 
 source_set("unit_tests") {

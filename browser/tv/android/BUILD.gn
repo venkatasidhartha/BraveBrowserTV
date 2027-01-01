@@ -1,0 +1,44 @@
+# Copyright (c) 2027 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import("//build/config/android/rules.gni")
+
+android_library("java") {
+  sources = [
+    "java/src/org/chromium/chrome/browser/tv/TvCursorController.java",
+    "java/src/org/chromium/chrome/browser/tv/TvCursorMotion.java",
+    "java/src/org/chromium/chrome/browser/tv/TvCursorView.java",
+    "java/src/org/chromium/chrome/browser/tv/TvDialogFocus.java",
+    "java/src/org/chromium/chrome/browser/tv/TvPointerDispatcher.java",
+    "java/src/org/chromium/chrome/browser/tv/TvPopupWindows.java",
+  ]
+
+  deps = [
+    "//base:base_java",
+    "//build/android:build_java",
+    "//components/browser_ui/modaldialog/android:java_resources",
+    "//third_party/androidx:androidx_activity_activity_java",
+    "//third_party/androidx:androidx_annotation_annotation_java",
+    "//third_party/androidx:androidx_core_core_java",
+    "//ui/android:ui_no_recycler_view_java",
+  ]
+  resources_package = "org.chromium.chrome.browser.tv"
+}
+
+robolectric_library("junit") {
+  testonly = true
+  sources = [
+    "junit/src/org/chromium/chrome/browser/tv/TvCursorMotionTest.java",
+    "junit/src/org/chromium/chrome/browser/tv/TvPointerDispatcherTest.java",
+    "junit/src/org/chromium/chrome/browser/tv/TvPopupWindowsTest.java",
+  ]
+
+  deps = [
+    ":java",
+    "//base:base_junit_test_support",
+    "//third_party/androidx:androidx_test_core_java",
+    "//third_party/junit",
+  ]
+}

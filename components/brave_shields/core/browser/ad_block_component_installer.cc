@@ -13,10 +13,15 @@
 #include "base/functional/bind.h"
 #include "brave/components/brave_component_updater/browser/brave_on_demand_updater.h"
 #include "brave/components/brave_shields/core/common/brave_shield_constants.h"
+#include "build/build_config.h"
 #include "components/component_updater/component_installer.h"
 #include "components/component_updater/component_updater_service.h"
 #include "components/crx_file/id_util.h"
 #include "crypto/hash.h"
+
+#if BUILDFLAG(IS_ANDROID)
+#include "brave/components/brave_shields/core/browser/ad_block_bundled_files_android.h"
+#endif
 
 using brave_component_updater::BraveOnDemandUpdater;
 
@@ -147,6 +152,11 @@ void RegisterAdBlockDefaultResourceComponent(
 
   const std::string component_id = crx_file::id_util::GenerateIdFromHash(
       kAdBlockResourceComponentPublicKeySHA256);
+#if BUILDFLAG(IS_ANDROID)
+  if (MaybeUseBundledAdBlockFile(component_id, "resources.json", callback)) {
+    return;
+  }
+#endif
   auto installer = base::MakeRefCounted<component_updater::ComponentInstaller>(
       std::make_unique<AdBlockComponentInstallerPolicy>(
           kAdBlockResourceComponentPublicKeySHA256,
@@ -165,6 +175,11 @@ void RegisterAdBlockFilterListCatalogComponent(
 
   const std::string component_id = crx_file::id_util::GenerateIdFromHash(
       kAdBlockFilterListCatalogComponentPublicKeySHA256);
+#if BUILDFLAG(IS_ANDROID)
+  if (MaybeUseBundledAdBlockFile(component_id, "list_catalog.json", callback)) {
+    return;
+  }
+#endif
   auto installer = base::MakeRefCounted<component_updater::ComponentInstaller>(
       std::make_unique<AdBlockComponentInstallerPolicy>(
           kAdBlockFilterListCatalogComponentPublicKeySHA256,
@@ -186,6 +201,11 @@ void RegisterAdBlockFiltersComponent(
 
   const std::string component_id =
       crx_file::id_util::GenerateIdFromHash(component_public_key_sha256);
+#if BUILDFLAG(IS_ANDROID)
+  if (MaybeUseBundledAdBlockFile(component_id, "list.txt", callback)) {
+    return;
+  }
+#endif
   auto installer = base::MakeRefCounted<component_updater::ComponentInstaller>(
       std::make_unique<AdBlockComponentInstallerPolicy>(
           component_public_key_sha256, component_name, callback));
