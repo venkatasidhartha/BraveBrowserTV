@@ -2,6 +2,9 @@
 
 # Brave Core
 
+> This copy adds Android TV support. See
+> [Brave for Android TV](./browser/tv/README.md) for how to build and install it.
+
 Brave Core is a set of changes, APIs, and scripts used for customizing Chromium
 to make the Brave browser. Please also check
 https://github.com/brave/brave-browser which only holds the issues, releases and
